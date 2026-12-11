@@ -8,18 +8,17 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["crm"]
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "pranele_travel",
-# 		"logo": "/assets/pranele_travel/logo.png",
-# 		"title": "Pranele Travel",
-# 		"route": "/pranele_travel",
-# 		"has_permission": "pranele_travel.api.permission.has_app_permission",
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "pranele_travel",
+		"logo": "/assets/pranele_travel/logo.svg",
+		"title": "Pranele Travel",
+		"route": "/desk/pranele-travel",
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to

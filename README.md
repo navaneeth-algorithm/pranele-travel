@@ -1,33 +1,34 @@
-### Pranele Travel
+# Pranele Travel
 
-Travel and tour operator features on top of Frappe CRM
+A Frappe app that adds travel and tour operator features to [Frappe CRM](https://github.com/frappe/crm): trips, suppliers and rates, quotes, day-by-day itineraries, drivers and guides, and invoices.
 
-### Installation
+It is an add-on. It needs Frappe Framework v16 and Frappe CRM, and it does not change their code.
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+## Status
+
+Early skeleton. Features are being added.
+
+## Install
 
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app pranele_travel
+cd frappe-bench
+bench get-app crm --branch main
+bench get-app https://github.com/navaneeth-algorithm/pranele_travel --branch main
+bench --site your-site install-app crm
+bench --site your-site install-app pranele_travel
 ```
 
-### Contributing
+On Frappe Cloud, add `crm` and this repo to the bench, deploy, then install both apps on the site.
 
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
+## Development
+
+This app uses `pre-commit` for formatting and linting (ruff, eslint, prettier, pyupgrade):
 
 ```bash
 cd apps/pranele_travel
 pre-commit install
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
+## License
 
-- ruff
-- eslint
-- prettier
-- pyupgrade
-
-### License
-
-mit
+MIT
