@@ -95,7 +95,8 @@ add_to_apps_screen = [
 # ------------
 
 # before_install = "pranele_travel.install.before_install"
-# after_install = "pranele_travel.install.after_install"
+after_install = "pranele_travel.setup.install.after_install"
+after_migrate = "pranele_travel.setup.install.after_migrate"
 
 # Uninstallation
 # ------------
@@ -277,4 +278,3 @@ add_to_apps_screen = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
