@@ -1,3 +1,5 @@
+from pranele_travel.agency import AGENCY_DOCTYPES
+
 app_name = "pranele_travel"
 app_title = "Pranele Travel"
 app_publisher = "Navaneeth B"
@@ -95,7 +97,8 @@ add_to_apps_screen = [
 # ------------
 
 # before_install = "pranele_travel.install.before_install"
-# after_install = "pranele_travel.install.after_install"
+after_install = "pranele_travel.setup.install.after_install"
+after_migrate = "pranele_travel.setup.install.after_migrate"
 
 # Uninstallation
 # ------------
@@ -157,6 +160,9 @@ add_to_apps_screen = [
 # Document Events
 # ---------------
 # Hook on document methods and events
+
+# Stamp new records with their agency (see pranele_travel/agency.py)
+doc_events = {doctype: {"before_insert": "pranele_travel.agency.set_agency"} for doctype in AGENCY_DOCTYPES}
 
 # doc_events = {
 # 	"*": {
@@ -277,4 +283,3 @@ add_to_apps_screen = [
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
