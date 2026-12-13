@@ -1,0 +1,320 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "deal",
+  "client",
+  "agency",
+  "column_break_main",
+  "title",
+  "status",
+  "valid_till",
+  "trip_section",
+  "destination",
+  "travel_from",
+  "travel_to",
+  "column_break_trip",
+  "adults",
+  "children",
+  "margin_percent",
+  "lines_section",
+  "lines",
+  "summary_html",
+  "section_budget",
+  "budget_cost",
+  "budget_sell",
+  "column_break_budget",
+  "budget_margin",
+  "budget_per_person",
+  "section_standard",
+  "standard_cost",
+  "standard_sell",
+  "column_break_standard",
+  "standard_margin",
+  "standard_per_person",
+  "section_premium",
+  "premium_cost",
+  "premium_sell",
+  "column_break_premium",
+  "premium_margin",
+  "premium_per_person",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "deal",
+   "fieldtype": "Link",
+   "label": "Trip request",
+   "options": "CRM Deal",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Contact",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Travel Agency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "description": "e.g. Coorg family weekend"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valid_till",
+   "fieldtype": "Date",
+   "label": "Valid till"
+  },
+  {
+   "fieldname": "trip_section",
+   "fieldtype": "Section Break",
+   "label": "Trip"
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Data",
+   "label": "Destination"
+  },
+  {
+   "fieldname": "travel_from",
+   "fieldtype": "Date",
+   "label": "From"
+  },
+  {
+   "fieldname": "travel_to",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "column_break_trip",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "adults",
+   "fieldtype": "Int",
+   "label": "Adults",
+   "default": "1"
+  },
+  {
+   "fieldname": "children",
+   "fieldtype": "Int",
+   "label": "Children"
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin %",
+   "default": "10",
+   "description": "Used on every line that has no margin of its own"
+  },
+  {
+   "fieldname": "lines_section",
+   "fieldtype": "Section Break",
+   "label": "Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Lines",
+   "options": "Quote Line"
+  },
+  {
+   "fieldname": "summary_html",
+   "fieldtype": "HTML",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "section_budget",
+   "fieldtype": "Section Break",
+   "label": "Budget",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "budget_cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_sell",
+   "fieldtype": "Currency",
+   "label": "Selling price",
+   "read_only": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "column_break_budget",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "budget_margin",
+   "fieldtype": "Currency",
+   "label": "Margin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_per_person",
+   "fieldtype": "Currency",
+   "label": "Per person",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_standard",
+   "fieldtype": "Section Break",
+   "label": "Standard",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "standard_cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "standard_sell",
+   "fieldtype": "Currency",
+   "label": "Selling price",
+   "read_only": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "column_break_standard",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "standard_margin",
+   "fieldtype": "Currency",
+   "label": "Margin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "standard_per_person",
+   "fieldtype": "Currency",
+   "label": "Per person",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_premium",
+   "fieldtype": "Section Break",
+   "label": "Premium",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "premium_cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "premium_sell",
+   "fieldtype": "Currency",
+   "label": "Selling price",
+   "read_only": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "column_break_premium",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "premium_margin",
+   "fieldtype": "Currency",
+   "label": "Margin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "premium_per_person",
+   "fieldtype": "Currency",
+   "label": "Per person",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes for the client"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes",
+   "description": "Inclusions, exclusions and terms shown on the quote"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Travel Quote",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:QTN-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "title_field": "title",
+ "show_title_field_in_link": 0,
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "System Manager",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "Agency Owner",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "write": 1,
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "role": "Agency Staff"
+  }
+ ]
+}
