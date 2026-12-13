@@ -1,0 +1,42 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "id_expiry_warning_days"
+ ],
+ "fields": [
+  {
+   "default": "90",
+   "description": "Remind the client's owner this many days before a traveller's passport or ID expires.",
+   "fieldname": "id_expiry_warning_days",
+   "fieldtype": "Int",
+   "label": "Warn about ID expiry (days before)",
+   "non_negative": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Travel CRM Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "role": "System Manager",
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

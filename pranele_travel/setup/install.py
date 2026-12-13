@@ -2,6 +2,7 @@ import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 from pranele_travel.agency import AGENCY, AGENCY_DOCTYPES, AGENCY_FIELD
+from pranele_travel.clients import setup_clients
 from pranele_travel.roles import setup_roles
 
 
@@ -18,6 +19,7 @@ def setup():
 	create_custom_fields(get_custom_fields(), update=True)
 	# Records with no agency are hidden from agency staff instead of shown to every agency.
 	frappe.db.set_single_value("System Settings", "apply_strict_user_permissions", 1)
+	setup_clients()
 
 
 def get_custom_fields():

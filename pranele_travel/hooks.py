@@ -165,6 +165,7 @@ after_migrate = "pranele_travel.setup.install.after_migrate"
 doc_events = {doctype: {"before_insert": "pranele_travel.agency.set_agency"} for doctype in AGENCY_DOCTYPES}
 for doctype in ("CRM Lead", "CRM Deal"):
 	doc_events[doctype]["validate"] = "pranele_travel.agency.validate_owner_agency"
+doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 
 # People who belong to no agency see no agency records (Pranele admins see all)
 permission_query_conditions = {
@@ -188,6 +189,8 @@ override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.age
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {"daily": ["pranele_travel.clients.send_id_expiry_reminders"]}
 
 # scheduler_events = {
 # 	"all": [
