@@ -4,6 +4,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from pranele_travel.agency import AGENCY, AGENCY_FIELD, CRM_AGENCY_DOCTYPES
 from pranele_travel.clients import setup_clients
 from pranele_travel.price_requests import setup_price_requests
+from pranele_travel.quotes import setup_quotes
 from pranele_travel.roles import setup_roles
 from pranele_travel.setup.branding import setup_branding
 from pranele_travel.setup.enquiry import setup_enquiry
@@ -27,6 +28,7 @@ def setup():
 	setup_roles()
 	setup_clients()
 	setup_price_requests()
+	setup_quotes()
 	setup_branding()
 	setup_enquiry()
 

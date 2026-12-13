@@ -23,7 +23,13 @@ CRM_AGENCY_DOCTYPES = (
 )
 
 # This app's own records that belong to one agency; their `agency` field is in the doctype.
-APP_AGENCY_DOCTYPES = ("Travel Supplier", "Rate Contract", "Price Request", "Supplier Offer")
+APP_AGENCY_DOCTYPES = (
+	"Travel Supplier",
+	"Rate Contract",
+	"Price Request",
+	"Supplier Offer",
+	"Travel Quote",
+)
 
 AGENCY_DOCTYPES = CRM_AGENCY_DOCTYPES + APP_AGENCY_DOCTYPES
 

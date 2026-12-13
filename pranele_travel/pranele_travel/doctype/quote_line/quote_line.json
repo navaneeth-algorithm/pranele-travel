@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "option",
+  "service_type",
+  "description",
+  "supplier",
+  "service_date",
+  "price_source",
+  "supplier_offer",
+  "rate_contract",
+  "column_break_price",
+  "qty",
+  "unit_cost",
+  "cost",
+  "margin_percent",
+  "sell_price"
+ ],
+ "fields": [
+  {
+   "fieldname": "option",
+   "fieldtype": "Select",
+   "label": "Option",
+   "options": "All\nBudget\nStandard\nPremium",
+   "default": "All",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "All = in every option. Budget, Standard or Premium = only in that option."
+  },
+  {
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "label": "Service",
+   "options": "Room\nExtra bed\nChild\nTaxi per km\nTaxi per day\nGuide per day\nActivity per person\nMeal per person\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "e.g. Deluxe room, 3 nights"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Travel Supplier"
+  },
+  {
+   "fieldname": "service_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "description": "Used to find the contract rate. Empty = the trip's first day."
+  },
+  {
+   "fieldname": "price_source",
+   "fieldtype": "Select",
+   "label": "Price from",
+   "options": "By hand\nSupplier offer\nRate contract",
+   "default": "By hand",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "supplier_offer",
+   "fieldtype": "Link",
+   "label": "Supplier offer",
+   "options": "Supplier Offer",
+   "depends_on": "eval:doc.price_source=='Supplier offer'",
+   "mandatory_depends_on": "eval:doc.price_source=='Supplier offer'"
+  },
+  {
+   "fieldname": "rate_contract",
+   "fieldtype": "Link",
+   "label": "Rate contract",
+   "options": "Rate Contract",
+   "read_only": 1,
+   "depends_on": "eval:doc.price_source=='Rate contract'"
+  },
+  {
+   "fieldname": "column_break_price",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Nights, days, km or people"
+  },
+  {
+   "fieldname": "unit_cost",
+   "fieldtype": "Currency",
+   "label": "Cost each",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Filled from the offer or contract; typed when by hand."
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin %",
+   "description": "0 = use the quote's margin"
+  },
+  {
+   "fieldname": "sell_price",
+   "fieldtype": "Currency",
+   "label": "Selling price",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Quote Line",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}
