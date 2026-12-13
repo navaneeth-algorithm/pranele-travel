@@ -107,3 +107,10 @@ class TestClientProfiles(IntegrationTestCase):
 		name = make_contact(travellers=[passport("Asha Rao", 30)]).name
 		send_id_expiry_reminders()
 		self.assertEqual(expiry_tasks(name), [])
+
+	def test_unsaved_settings_use_90_days(self):
+		frappe.db.delete("Singles", {"doctype": "Travel CRM Settings"})
+		frappe.clear_cache(doctype="Travel CRM Settings")
+		name = make_contact(travellers=[passport("Asha Rao", 30)]).name
+		send_id_expiry_reminders()
+		self.assertEqual(len(expiry_tasks(name)), 1)

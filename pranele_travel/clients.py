@@ -118,8 +118,8 @@ def validate_contact(doc, method=None):
 
 def send_id_expiry_reminders():
 	"""Daily: make a task for each traveller whose ID expires within the warning period."""
-	days = frappe.db.get_single_value("Travel CRM Settings", "id_expiry_warning_days")
-	days = 90 if days is None else days
+	# An unsaved settings page reads as 0, so 0 or empty means the default.
+	days = frappe.db.get_single_value("Travel CRM Settings", "id_expiry_warning_days") or 90
 	until = add_days(today(), days)
 
 	rows = frappe.get_all(
