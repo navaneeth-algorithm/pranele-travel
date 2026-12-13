@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 import frappe
 
-from pranele_travel.sending import send_to_client, whatsapp_link
+from pranele_travel.sending import send_to_client, update_sent_status, whatsapp_link
 from pranele_travel.test_quotes import QuoteTestCase
 
 
@@ -28,7 +28,7 @@ class TestSending(QuoteTestCase):
 			patch("pranele_travel.sending.frappe.sendmail") as sendmail,
 			patch("pranele_travel.sending.frappe.attach_print", return_value=pdf) as attach_print,
 		):
-			self.assertEqual(send_to_client("Travel Quote", quote.name), "Sent")
+			self.assertEqual(send_to_client("Travel Quote", quote.name), "Queued")
 		self.assertEqual(attach_print.call_args.kwargs["print_format"], "Pranele Quote")
 		kwargs = sendmail.call_args.kwargs
 		self.assertEqual(kwargs["recipients"], ["munchi@example.com"])
@@ -36,7 +36,36 @@ class TestSending(QuoteTestCase):
 		attachment = kwargs["attachments"][0]
 		self.assertTrue(attachment["fname"].endswith(".pdf"))
 		quote.reload()
+		# only queued so far: the quote stays Draft
+		self.assertEqual((quote.sent_status, quote.status), ("Queued", "Draft"))
+		queue = self.queue_email(quote.name, "Not Sent")
+		self.assertEqual(update_sent_status("Travel Quote", quote.name), "Queued")
+		queue.db_set("status", "Sent")
+		self.assertEqual(update_sent_status("Travel Quote", quote.name), "Sent")
+		quote.reload()
 		self.assertEqual((quote.sent_status, quote.status), ("Sent", "Sent"))
+
+	def queue_email(self, name, status):
+		return frappe.get_doc(
+			doctype="Email Queue",
+			reference_doctype="Travel Quote",
+			reference_name=name,
+			status=status,
+			message="test",
+			sender="agency@example.com",
+		).insert(ignore_permissions=True)
+
+	def test_email_error_shows_failed(self):
+		quote = self.quote(self.family_lines(), client=self.make_client())
+		pdf = {"fname": f"{quote.name}.pdf", "fcontent": b"%PDF"}
+		with (
+			patch("pranele_travel.sending.frappe.sendmail"),
+			patch("pranele_travel.sending.frappe.attach_print", return_value=pdf),
+		):
+			send_to_client("Travel Quote", quote.name)
+		self.queue_email(quote.name, "Error")
+		self.assertEqual(update_sent_status("Travel Quote", quote.name), "Failed")
+		self.assertEqual(frappe.db.get_value("Travel Quote", quote.name, "status"), "Draft")
 
 	def test_failed_send_is_shown(self):
 		quote = self.quote(self.family_lines(), client=self.make_client())
@@ -66,3 +95,15 @@ class TestSending(QuoteTestCase):
 		self.assertIn("7,140", html)
 		self.assertNotIn("25,500", html)
 		self.assertIn("Local guide", html)
+
+	def test_quote_pdf_shows_standard_beside_premium(self):
+		lines = self.family_lines()
+		lines[2]["option"] = "Premium"
+		quote = self.quote(lines, client=self.make_client())
+		self.assertEqual(quote.options_in_use(), ["Standard", "Premium"])
+		html = frappe.get_print("Travel Quote", quote.name, "Pranele Quote", no_letterhead=1)
+		self.assertIn("Standard", html)
+		self.assertIn("Premium", html)
+		self.assertIn(frappe.format(quote.standard_sell, "Currency"), html)
+		self.assertIn(frappe.format(quote.premium_sell, "Currency"), html)
+		self.assertNotEqual(quote.standard_sell, quote.premium_sell)

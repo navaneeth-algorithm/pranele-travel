@@ -27,6 +27,7 @@ frappe.ui.form.on("Travel Quote", {
 		}));
 		if (!frm.is_new()) add_version_buttons(frm);
 		add_send_buttons(frm);
+		refresh_sent_status(frm);
 		if (!frm.is_new() && frm.doc.deal) {
 			frm.add_custom_button(__("Open trip request"), () =>
 				window.open("/crm/deals/" + encodeURIComponent(frm.doc.deal), "_blank"),
@@ -100,8 +101,10 @@ function fill_contract_rate(frm, cdt, cdn) {
 function show_summary(frm) {
 	const people = (frm.doc.adults || 0) + (frm.doc.children || 0);
 	const lines = frm.doc.lines || [];
-	const named = QUOTE_OPTIONS.filter((o) => lines.some((l) => l.option === o));
-	const options = named.length ? named : ["Standard"];
+	const in_all = lines.some((l) => !l.option || l.option === "All");
+	const options = QUOTE_OPTIONS.filter(
+		(o) => lines.some((l) => l.option === o) || (o === "Standard" && (in_all || !lines.length)),
+	);
 	const sell = (l) => {
 		const cost = flt(l.qty) * flt(l.unit_cost);
 		return [
@@ -233,8 +236,8 @@ function add_send_buttons(frm) {
 		() =>
 			send("send_to_client").then((r) => {
 				frappe.show_alert(
-					r.message === "Sent"
-						? { message: __("Emailed to the client"), indicator: "green" }
+					r.message === "Queued"
+						? { message: __("Email queued for the client"), indicator: "blue" }
 						: { message: __("Sending failed. Check the email account."), indicator: "red" },
 					7,
 				);
@@ -247,4 +250,13 @@ function add_send_buttons(frm) {
 		() => send("whatsapp_link").then((r) => window.open(r.message, "_blank")),
 		__("Send"),
 	);
+}
+
+function refresh_sent_status(frm) {
+	if (frm.is_new() || frm.doc.sent_status !== "Queued") return;
+	frappe
+		.xcall("pranele_travel.sending.refresh_sent_status", { doctype: frm.doc.doctype, name: frm.doc.name })
+		.then((status) => {
+			if (status && status !== "Queued") frm.reload_doc();
+		});
 }

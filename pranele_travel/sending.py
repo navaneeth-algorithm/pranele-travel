@@ -1,5 +1,7 @@
 """Send quotes and itineraries to the client: by email with the PDF, or open a WhatsApp chat.
 
+An email is Queued first, then Sent or Failed once Frappe's email queue has tried it.
+
 Messages go out only when the client agreed to receive them (the consent tick on the client).
 WhatsApp sending with delivery status comes with piece 20; here the button only opens a chat.
 """
@@ -79,7 +81,11 @@ def message_context(doc, client) -> dict:
 
 @frappe.whitelist()
 def send_to_client(doctype: str, name: str) -> str:
-	"""Email the PDF to the client from the saved template. Returns Sent or Failed."""
+	"""Queue an email with the PDF to the client, from the saved template.
+
+	Returns Queued, or Failed when it could not even be queued. The status becomes Sent or
+	Failed once the email queue has tried to send it (see update_sent_status).
+	"""
 	doc = get_sendable(doctype, name)
 	client = get_client(doc)
 	if not client.email_id:
@@ -87,7 +93,7 @@ def send_to_client(doctype: str, name: str) -> str:
 	settings = SENDABLE[doctype]
 	template = frappe.get_doc("Email Template", settings["template"])
 	context = message_context(doc, client)
-	status = "Sent"
+	status = "Queued"
 	try:
 		frappe.sendmail(
 			recipients=[client.email_id],
@@ -98,7 +104,6 @@ def send_to_client(doctype: str, name: str) -> str:
 			attachments=[frappe.attach_print(doctype, name, print_format=settings["print_format"])],
 			reference_doctype=doctype,
 			reference_name=name,
-			now=True,
 		)
 	except Exception:
 		status = "Failed"
@@ -106,15 +111,58 @@ def send_to_client(doctype: str, name: str) -> str:
 			frappe.local.message_log.pop()
 		frappe.log_error(title=_("Could not send {0} {1}").format(doctype, name))
 	doc.db_set({"sent_status": status, "sent_on": now_datetime()})
-	if status == "Sent" and doctype == "Travel Quote" and doc.status == "Draft":
-		doc.db_set("status", "Sent")
 	doc.add_comment(
 		"Info",
-		_("Emailed to {0}").format(client.email_id)
-		if status == "Sent"
+		_("Email to {0} queued").format(client.email_id)
+		if status == "Queued"
 		else _("Email to {0} failed. Check the email account.").format(client.email_id),
 	)
 	return status
+
+
+QUEUE_STATUS = {
+	"Sent": "Sent",
+	"Partially Sent": "Sent",
+	"Error": "Failed",
+	"Expired": "Failed",
+	"Cancelled": "Failed",
+}
+
+
+def update_sent_status(doctype: str, name: str) -> str | None:
+	"""Read the latest email for this record from the email queue and copy its outcome.
+
+	A quote moves from Draft to Sent only once its email really went out.
+	"""
+	queue_status = frappe.db.get_value(
+		"Email Queue",
+		{"reference_doctype": doctype, "reference_name": name},
+		"status",
+		order_by="creation desc",
+	)
+	current = frappe.db.get_value(doctype, name, ["sent_status", "status"], as_dict=True)
+	if not queue_status or current.sent_status not in ("Queued", "Sent", "Failed"):
+		return current.sent_status if current else None
+	status = QUEUE_STATUS.get(queue_status, "Queued")
+	if status != current.sent_status:
+		frappe.db.set_value(doctype, name, "sent_status", status, update_modified=False)
+	if status == "Sent" and doctype == "Travel Quote" and current.status == "Draft":
+		frappe.db.set_value(doctype, name, "status", "Sent", update_modified=False)
+	return status
+
+
+@frappe.whitelist()
+def refresh_sent_status(doctype: str, name: str) -> str | None:
+	"""Called when the quote or trip is opened, so it shows whether the email went out."""
+	frappe.get_doc(doctype, name).check_permission("read")
+	return update_sent_status(doctype, name)
+
+
+def update_queued_statuses():
+	"""Hourly: settle every record still waiting on its email."""
+	for doctype in SENDABLE:
+		for name in frappe.get_all(doctype, filters={"sent_status": "Queued"}, pluck="name"):
+			update_sent_status(doctype, name)
 
 
 @frappe.whitelist()
