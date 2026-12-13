@@ -217,3 +217,25 @@ class TestQuoteVersions(QuoteTestCase):
 		self.assertEqual(frappe.db.get_value("Travel Quote", quote.name, "status"), "Accepted")
 		with self.assertRaises(frappe.ValidationError):
 			set_status(quote.name, "Sent")
+
+
+class TestDealDetails(QuoteTestCase):
+	def test_new_quote_copies_trip_details(self):
+		from pranele_travel.quotes import deal_details
+
+		frappe.set_user(self.owner)
+		details = deal_details(self.deal.name)
+		self.assertEqual(
+			(details["destination"], str(details["travel_from"]), details["adults"], details["children"]),
+			("Coorg", "2027-01-10", 2, 2),
+		)
+
+	def test_other_agency_cannot_read_trip_details(self):
+		from pranele_travel.quotes import deal_details
+
+		frappe.set_user("Administrator")
+		other = make_user("staff.qt4@example.com")
+		make_agency("Quotes Agency 4", make_user("owner.qt4@example.com"), other)
+		frappe.set_user(other)
+		with self.assertRaises(frappe.PermissionError):
+			deal_details(self.deal.name)

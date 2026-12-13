@@ -4,6 +4,22 @@
 const QUOTE_OPTIONS = ["Budget", "Standard", "Premium"];
 
 frappe.ui.form.on("Travel Quote", {
+	onload(frm) {
+		if (frm.is_new() && !frm.doc.deal) {
+			const deal = pending_deal("Travel Quote");
+			if (deal) frm.set_value("deal", deal);
+		}
+	},
+	deal(frm) {
+		copy_deal_details(frm, {
+			client: "client",
+			destination: "destination",
+			travel_from: "travel_from",
+			travel_to: "travel_to",
+			adults: "adults",
+			children: "children",
+		});
+	},
 	refresh(frm) {
 		show_summary(frm);
 		frm.set_query("supplier_offer", "lines", () => ({
@@ -138,6 +154,30 @@ function show_versions(frm) {
 				})
 				.join(" · ");
 			frm.dashboard.add_comment(`${__("Versions")}: ${rows}`, "blue", true);
+		},
+	});
+}
+
+// A New quote / Ask suppliers button on the CRM deal page leaves the trip request here.
+function pending_deal(doctype) {
+	const key = "pranele:new:" + doctype;
+	const saved = JSON.parse(localStorage.getItem(key) || "null");
+	localStorage.removeItem(key);
+	if (saved && Date.now() - saved.at < 2 * 60 * 1000) return saved.deal;
+	return new URLSearchParams(window.location.search).get("deal");
+}
+
+function copy_deal_details(frm, fields) {
+	if (!frm.doc.deal) return;
+	frappe.call({
+		method: "pranele_travel.quotes.deal_details",
+		args: { deal: frm.doc.deal },
+		callback({ message }) {
+			for (const [field, from] of Object.entries(fields)) {
+				if (message[from] && (!frm.doc[field] || (field === "adults" && frm.doc[field] === 1))) {
+					frm.set_value(field, message[from]);
+				}
+			}
 		},
 	});
 }
