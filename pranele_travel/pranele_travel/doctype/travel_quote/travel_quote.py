@@ -86,32 +86,32 @@ class TravelQuote(Document):
 		elif line.price_source == "Rate contract":
 			if not line.supplier:
 				frappe.throw(_("{0}: pick the supplier to look up its contract rate").format(row))
-			contract_supplier = line.rate_contract and frappe.db.get_value(
-				"Rate Contract", line.rate_contract, "supplier"
-			)
-			if not line.unit_cost or contract_supplier != line.supplier:
-				day = str(line.service_date or self.travel_from or "")
-				if not day:
-					frappe.throw(_("{0}: give a date to look up the contract rate").format(row))
+			day = str(line.service_date or self.travel_from or "")
+			if not day:
+				frappe.throw(_("{0}: give a date to look up the contract rate").format(row))
+			# look the rate up again whenever what it depends on changes
+			key = "|".join([line.supplier, line.service_type or "", day, line.description or ""])
+			if not line.unit_cost or not line.rate_contract or line.rate_key != key:
 				rate = find_rate(line.supplier, line.service_type, day, line.description)
 				if not rate["found"] and rate["reason"] == "no_rate" and line.description:
 					# the line's wording rarely matches the contract's exactly
 					rate = find_rate(line.supplier, line.service_type, day)
 				if not rate["found"]:
-					frappe.throw(
-						_("{0}: {1}. Type the price by hand or ask the supplier.").format(
-							row, rate["message"]
-						)
-					)
+					message = rate["message"]
+					if rate["reason"] != "blackout":
+						message += ". " + _("Type the price by hand or ask the supplier.")
+					frappe.throw(_("{0}: {1}").format(row, message))
 				line.rate_contract = rate["rate_contract"]
 				line.unit_cost = rate["rate"]
+				line.rate_key = key
 		else:
 			line.supplier_offer = None
 			line.rate_contract = None
+			line.rate_key = None
 		self.check_same_agency("Travel Supplier", line.supplier, "Supplier")
 		if flt(line.unit_cost) < 0 or flt(line.qty) < 0:
 			frappe.throw(_("{0}: price and quantity cannot be negative").format(row))
-		margin = flt(line.margin_percent) or flt(self.margin_percent)
+		margin = flt(line.margin_percent) if line.own_margin else flt(self.margin_percent)
 		line.cost = flt(flt(line.qty) * flt(line.unit_cost), 2)
 		line.sell_price = flt(line.cost * (1 + margin / 100), 2)
 
