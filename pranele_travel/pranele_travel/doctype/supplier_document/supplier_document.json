@@ -1,0 +1,47 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 13:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "document_type",
+  "file",
+  "valid_till"
+ ],
+ "fields": [
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Document",
+   "reqd": 1,
+   "options": "Trade licence\nGST certificate\nFSSAI licence\nVehicle RC\nVehicle insurance\nDriving licence\nGuide licence\nID proof\nOther"
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "File"
+  },
+  {
+   "fieldname": "valid_till",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Valid till"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Supplier Document",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
