@@ -83,3 +83,19 @@ class TestAgencyRoles(IntegrationTestCase):
 		agency.phone = "+91 98450 11111"
 		with self.assertRaises(frappe.PermissionError):
 			agency.save()
+
+	def test_patch_fixes_existing_members(self):
+		from pranele_travel.patches.sync_agency_roles import execute
+
+		# A member from before roles existed: no role in the list, Sales Manager by hand.
+		frappe.db.set_value("Agency User", self.agency.users[1].name, "role", None)
+		user = frappe.get_doc("User", self.staff)
+		user.roles = [r for r in user.roles if r.role != AGENCY_STAFF]
+		user.append("roles", {"role": "Sales Manager"})
+		user.save()
+
+		execute()
+		self.assertEqual(frappe.db.get_value("Agency User", self.agency.users[1].name, "role"), "Staff")
+		self.assertIn(AGENCY_STAFF, roles(self.staff))
+		self.assertNotIn("Sales Manager", roles(self.staff))
+		self.assertIn(AGENCY_OWNER, roles(self.owner))
