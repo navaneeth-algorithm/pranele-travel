@@ -11,8 +11,8 @@ import frappe
 AGENCY = "Travel Agency"
 AGENCY_FIELD = "agency"
 
-# Frappe CRM records that belong to one agency. Later pieces add their own doctypes.
-AGENCY_DOCTYPES = (
+# Frappe CRM records that belong to one agency; they get an `agency` custom field.
+CRM_AGENCY_DOCTYPES = (
 	"CRM Lead",
 	"CRM Deal",
 	"Contact",
@@ -21,6 +21,11 @@ AGENCY_DOCTYPES = (
 	"FCRM Note",
 	"CRM Call Log",
 )
+
+# This app's own records that belong to one agency; their `agency` field is in the doctype.
+APP_AGENCY_DOCTYPES = ("Travel Supplier",)
+
+AGENCY_DOCTYPES = CRM_AGENCY_DOCTYPES + APP_AGENCY_DOCTYPES
 
 
 def get_user_agency(user: str | None = None) -> str | None:

@@ -1,7 +1,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-from pranele_travel.agency import AGENCY, AGENCY_DOCTYPES, AGENCY_FIELD
+from pranele_travel.agency import AGENCY, AGENCY_FIELD, CRM_AGENCY_DOCTYPES
 from pranele_travel.clients import setup_clients
 from pranele_travel.roles import setup_roles
 from pranele_travel.setup.branding import setup_branding
@@ -40,7 +40,7 @@ def get_custom_fields():
 		"insert_after": "naming_series",
 	}
 	fields = {}
-	for doctype in AGENCY_DOCTYPES:
+	for doctype in CRM_AGENCY_DOCTYPES:
 		meta = frappe.get_meta(doctype)
 		insert_after = "naming_series" if meta.has_field("naming_series") else meta.fields[0].fieldname
 		fields[doctype] = [{**agency_field, "insert_after": insert_after}]
