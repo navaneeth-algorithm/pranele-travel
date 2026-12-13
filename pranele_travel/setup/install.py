@@ -9,6 +9,7 @@ from pranele_travel.roles import setup_roles
 from pranele_travel.setup.branding import setup_branding
 from pranele_travel.setup.enquiry import setup_enquiry
 from pranele_travel.setup.pipeline import setup_pipeline
+from pranele_travel.trips import setup_trips
 
 
 def after_install():
@@ -29,6 +30,7 @@ def setup():
 	setup_clients()
 	setup_price_requests()
 	setup_quotes()
+	setup_trips()
 	setup_branding()
 	setup_enquiry()
 

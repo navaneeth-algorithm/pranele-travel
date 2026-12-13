@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "deal",
+  "client",
+  "client_name",
+  "agency",
+  "column_break_main",
+  "status",
+  "quote",
+  "selling_price",
+  "invoice_number",
+  "trip_section",
+  "destination",
+  "travel_from",
+  "travel_to",
+  "column_break_trip",
+  "adults",
+  "children",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "deal",
+   "fieldtype": "Link",
+   "label": "Trip request",
+   "options": "CRM Deal",
+   "reqd": 1,
+   "unique": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "client",
+   "fieldtype": "Link",
+   "label": "Client",
+   "options": "Contact",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "client_name",
+   "fieldtype": "Data",
+   "label": "Client name",
+   "fetch_from": "client.full_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Travel Agency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nUnder way\nCompleted\nCancelled",
+   "default": "Planned",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "quote",
+   "fieldtype": "Link",
+   "label": "Accepted quote",
+   "options": "Travel Quote"
+  },
+  {
+   "fieldname": "selling_price",
+   "fieldtype": "Currency",
+   "label": "Agreed price",
+   "description": "From the quote's Standard option, or the deal value"
+  },
+  {
+   "fieldname": "invoice_number",
+   "fieldtype": "Data",
+   "label": "Invoice number",
+   "description": "The invoice made in Tally or Zoho"
+  },
+  {
+   "fieldname": "trip_section",
+   "fieldtype": "Section Break",
+   "label": "Trip"
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Data",
+   "label": "Destination",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "travel_from",
+   "fieldtype": "Date",
+   "label": "From",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "travel_to",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "column_break_trip",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "adults",
+   "fieldtype": "Int",
+   "label": "Adults"
+  },
+  {
+   "fieldname": "children",
+   "fieldtype": "Int",
+   "label": "Children"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Trip",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "travel_from",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:TRP-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "title_field": "client_name",
+ "show_title_field_in_link": 0,
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "System Manager",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "Agency Owner",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "write": 1,
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "role": "Agency Staff"
+  }
+ ]
+}

@@ -29,6 +29,7 @@ APP_AGENCY_DOCTYPES = (
 	"Price Request",
 	"Supplier Offer",
 	"Travel Quote",
+	"Trip",
 )
 
 AGENCY_DOCTYPES = CRM_AGENCY_DOCTYPES + APP_AGENCY_DOCTYPES

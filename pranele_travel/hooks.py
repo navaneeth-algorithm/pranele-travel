@@ -170,6 +170,7 @@ for doctype in ("CRM Lead", "CRM Deal"):
 	]
 doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 doc_events["Supplier Offer"]["after_insert"] = "pranele_travel.price_requests.record_offer_on_request"
+doc_events["CRM Deal"]["on_update"] = "pranele_travel.trips.create_trip_on_won"
 
 # People who belong to no agency see no agency records (Pranele admins see all)
 permission_query_conditions = {
