@@ -9,6 +9,7 @@ frappe.ui.form.on("Travel Quote", {
 		frm.set_query("supplier_offer", "lines", () => ({
 			filters: { status: ["!=", "Not chosen"] },
 		}));
+		if (!frm.is_new()) add_version_buttons(frm);
 		if (!frm.is_new() && frm.doc.deal) {
 			frm.add_custom_button(__("Open trip request"), () =>
 				window.open("/crm/deals/" + encodeURIComponent(frm.doc.deal), "_blank"),
@@ -79,4 +80,60 @@ function show_summary(frm) {
 				${row(__("Per person ({0})", [people]), "per_person", true)}
 			</tbody>
 		</table>`);
+}
+
+const QUOTE_METHOD = "pranele_travel.pranele_travel.doctype.travel_quote.travel_quote.";
+
+function add_version_buttons(frm) {
+	if (frm.doc.status === "Replaced") {
+		frm.set_read_only();
+		frm.dashboard.set_headline(
+			__("Version {0} was replaced by {1}.", [
+				frm.doc.version,
+				`<a href="/desk/travel-quote/${encodeURIComponent(frm.doc.replaced_by)}">${frappe.utils.escape_html(
+					frm.doc.replaced_by,
+				)}</a>`,
+			]),
+		);
+	} else {
+		frm.add_custom_button(__("Save as new version"), () => {
+			const go = () =>
+				frappe.call({
+					method: QUOTE_METHOD + "new_version",
+					args: { quote: frm.doc.name },
+					freeze: true,
+					callback: (r) => frappe.set_route("Form", "Travel Quote", r.message),
+				});
+			frm.is_dirty() ? frm.save().then(go) : go();
+		});
+		const mark = (status) =>
+			frappe.call({
+				method: QUOTE_METHOD + "set_status",
+				args: { quote: frm.doc.name, status },
+				callback: () => frm.reload_doc(),
+			});
+		if (frm.doc.status === "Draft")
+			frm.add_custom_button(__("Mark as sent"), () => mark("Sent"), __("Status"));
+		if (["Draft", "Sent"].includes(frm.doc.status))
+			frm.add_custom_button(__("Mark as accepted"), () => mark("Accepted"), __("Status"));
+	}
+	if (frm.doc.version > 1 || frm.doc.replaced_by) show_versions(frm);
+}
+
+function show_versions(frm) {
+	frappe.call({
+		method: QUOTE_METHOD + "get_versions",
+		args: { quote: frm.doc.name },
+		callback(r) {
+			const rows = (r.message || [])
+				.map((v) => {
+					const label = `${__("Version {0}", [v.version])}: ${__(v.status)}, ${format_currency(v.standard_sell)}`;
+					return v.name === frm.doc.name
+						? `<b>${label}</b>`
+						: `<a href="/desk/travel-quote/${encodeURIComponent(v.name)}">${label}</a>`;
+				})
+				.join(" · ");
+			frm.dashboard.add_comment(`${__("Versions")}: ${rows}`, "blue", true);
+		},
+	});
 }
