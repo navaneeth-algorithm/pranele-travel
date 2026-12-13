@@ -75,6 +75,37 @@ def setup_clients():
 	create_custom_fields({"Contact": get_contact_fields()}, update=True)
 	grant_private_fields("Contact")
 	add_to_contact_side_panel()
+	add_travellers_button()
+
+
+TRAVELLERS_SCRIPT = "Pranele: travellers button"
+TRAVELLERS_JS = """function setupForm({ doc }) {
+	return {
+		actions: [
+			{
+				label: __("Travellers and IDs"),
+				onClick: () => window.open("/desk/contact/" + encodeURIComponent(doc.name), "_blank"),
+			},
+		],
+	}
+}
+"""
+
+
+def add_travellers_button():
+	"""A button on the client page in Frappe CRM that opens the full client form, where the
+	travellers table is (Frappe CRM's own page can't show tables)."""
+	if frappe.db.exists("CRM Form Script", TRAVELLERS_SCRIPT):
+		frappe.db.set_value("CRM Form Script", TRAVELLERS_SCRIPT, "script", TRAVELLERS_JS)
+		return
+	frappe.get_doc(
+		doctype="CRM Form Script",
+		name=TRAVELLERS_SCRIPT,
+		dt="Contact",
+		view="Form",
+		enabled=1,
+		script=TRAVELLERS_JS,
+	).insert(ignore_permissions=True)
 
 
 def add_to_contact_side_panel():

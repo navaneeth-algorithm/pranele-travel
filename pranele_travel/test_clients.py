@@ -114,3 +114,10 @@ class TestClientProfiles(IntegrationTestCase):
 		name = make_contact(travellers=[passport("Asha Rao", 30)]).name
 		send_id_expiry_reminders()
 		self.assertEqual(len(expiry_tasks(name)), 1)
+
+	def test_travellers_button_on_crm_client_page(self):
+		from pranele_travel.clients import TRAVELLERS_SCRIPT
+
+		script = frappe.get_doc("CRM Form Script", TRAVELLERS_SCRIPT)
+		self.assertEqual((script.dt, script.view, script.enabled), ("Contact", "Form", 1))
+		self.assertIn("/desk/contact/", script.script)
