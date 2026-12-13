@@ -39,3 +39,16 @@ class PriceRequest(Document):
 			if row.supplier in seen:
 				frappe.throw(_("{0} is listed twice").format(row.supplier_name or row.supplier))
 			seen.add(row.supplier)
+		self.check_supplier_agencies()
+
+	def check_supplier_agencies(self):
+		"""Only this agency's own suppliers can be asked for a price."""
+		if not self.agency:
+			return
+		for row in self.suppliers:
+			supplier_agency = frappe.db.get_value("Travel Supplier", row.supplier, "agency")
+			if supplier_agency != self.agency:
+				frappe.throw(
+					_("{0} is not one of your agency's suppliers").format(row.supplier),
+					frappe.PermissionError,
+				)

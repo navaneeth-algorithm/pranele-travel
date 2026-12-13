@@ -179,17 +179,34 @@ class TestPriceRequests(IntegrationTestCase):
 		self.assertFalse(frappe.has_permission("Price Request", "read", self.request.name))
 
 	def test_reply_page_shows_the_request(self):
-		import importlib
+		from frappe.website.serve import get_response
 
-		page = importlib.import_module("pranele_travel.www.supplier-offer")
 		send_request(self.request.name)
 		token = self.tokens()[self.hotels[0]]
 		frappe.set_user("Guest")
 		frappe.form_dict.token = token
-		context = frappe._dict()
-		page.get_context(context)
-		self.assertTrue(context.request_details)
+		html = get_response("supplier-offer").get_data(as_text=True)
+		self.assertIn("2 Deluxe rooms, breakfast", html)
+		self.assertNotIn("This link is not valid", html)
 		frappe.form_dict.token = "x" * 32
-		context = frappe._dict()
-		page.get_context(context)
-		self.assertFalse(context.request_details)
+		self.assertIn("This link is not valid", get_response("supplier-offer").get_data(as_text=True))
+
+	def test_cannot_ask_another_agencys_supplier(self):
+		frappe.set_user("Administrator")
+		other_owner = make_user("owner.pr3@example.com")
+		make_agency("Prices Agency 3", other_owner, make_user("staff.pr3@example.com"))
+		frappe.set_user(other_owner)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc(
+				doctype="Price Request",
+				service_type="Room",
+				destination="Madikeri",
+				date_from="2027-01-10",
+				suppliers=[{"supplier": self.hotels[0]}],
+			).insert()
+
+	def test_reply_by_is_optional_and_set_on_send(self):
+		self.request.db_set("reply_by", None)
+		send_request(self.request.name)
+		self.request.reload()
+		self.assertTrue(self.request.reply_by)

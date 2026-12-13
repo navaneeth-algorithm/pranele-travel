@@ -98,7 +98,6 @@
    "fieldname": "reply_by",
    "fieldtype": "Datetime",
    "label": "Reply by",
-   "reqd": 1,
    "description": "Suppliers can't reply after this. Default: 24 hours after sending."
   },
   {
