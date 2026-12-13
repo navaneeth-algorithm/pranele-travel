@@ -23,7 +23,7 @@ CRM_AGENCY_DOCTYPES = (
 )
 
 # This app's own records that belong to one agency; their `agency` field is in the doctype.
-APP_AGENCY_DOCTYPES = ("Travel Supplier", "Rate Contract")
+APP_AGENCY_DOCTYPES = ("Travel Supplier", "Rate Contract", "Price Request", "Supplier Offer")
 
 AGENCY_DOCTYPES = CRM_AGENCY_DOCTYPES + APP_AGENCY_DOCTYPES
 
@@ -47,15 +47,26 @@ def set_agency(doc, method=None):
 		doc.set(AGENCY_FIELD, agency)
 
 
+# Link fields that point at the record a new record belongs to, in order of preference.
+PARENT_LINKS = (
+	("lead", "CRM Lead"),
+	("deal", "CRM Deal"),
+	("price_request", "Price Request"),
+	("supplier", "Travel Supplier"),
+)
+
+
 def agency_from_parent(doc) -> str | None:
-	"""Tasks, notes and calls take the agency of the lead or deal they belong to;
-	a deal takes the agency of the lead it came from; a rate contract that of its supplier."""
+	"""A new record takes the agency of the record it belongs to: tasks, notes and calls
+	that of their lead or deal; a deal that of its lead; a rate contract that of its
+	supplier; a price request that of its deal; an offer that of its price request."""
 	parent_doctype = doc.get("reference_doctype")
 	parent_name = doc.get("reference_docname")
-	if not (parent_doctype and parent_name) and doc.get("lead"):
-		parent_doctype, parent_name = "CRM Lead", doc.get("lead")
-	if not (parent_doctype and parent_name) and doc.get("supplier"):
-		parent_doctype, parent_name = "Travel Supplier", doc.get("supplier")
+	if not (parent_doctype and parent_name):
+		for fieldname, doctype in PARENT_LINKS:
+			if doc.get(fieldname):
+				parent_doctype, parent_name = doctype, doc.get(fieldname)
+				break
 	if parent_doctype in AGENCY_DOCTYPES and parent_name:
 		return frappe.db.get_value(parent_doctype, parent_name, AGENCY_FIELD)
 	return None
