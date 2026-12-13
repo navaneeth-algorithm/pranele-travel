@@ -6,7 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "user",
-  "full_name"
+  "full_name",
+  "role"
  ],
  "fields": [
   {
@@ -24,12 +25,22 @@
    "in_list_view": 1,
    "label": "Full name",
    "read_only": 1
+  },
+  {
+   "default": "Staff",
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "Staff\nOwner",
+   "reqd": 1,
+   "description": "Owner: sees all the agency's enquiries and trips, and the private details (ID numbers, bank details). Staff: works on the enquiries and trips given to them."
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-12 16:00:00.000000",
+ "modified": "2026-12-13 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Agency User",

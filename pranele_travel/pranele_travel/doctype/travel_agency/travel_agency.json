@@ -69,20 +69,22 @@
   {
    "fieldname": "section_break_users",
    "fieldtype": "Section Break",
-   "label": "People who work for this agency"
+   "label": "People who work for this agency",
+   "permlevel": 1
   },
   {
    "description": "Each person listed here sees only this agency's enquiries, clients, deals, tasks and notes.",
    "fieldname": "users",
    "fieldtype": "Table",
    "label": "Users",
-   "options": "Agency User"
+   "options": "Agency User",
+   "permlevel": 1
   }
  ],
  "image_field": "logo",
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 16:00:00.000000",
+ "modified": "2026-12-13 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Travel Agency",
@@ -92,22 +94,36 @@
   {
    "create": 1,
    "delete": 1,
+   "write": 1,
+   "role": "System Manager",
    "email": 1,
    "export": 1,
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
+   "share": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "role": "System Manager"
   },
   {
    "read": 1,
-   "role": "Sales Manager"
+   "write": 1,
+   "print": 1,
+   "email": 1,
+   "role": "Agency Owner"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Agency Owner"
   },
   {
    "read": 1,
-   "role": "Sales User"
+   "role": "Agency Staff"
   }
  ],
  "row_format": "Dynamic",
