@@ -1,0 +1,200 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "deal",
+  "service_type",
+  "destination",
+  "agency",
+  "column_break_when",
+  "date_from",
+  "date_to",
+  "adults",
+  "children",
+  "details_section",
+  "details",
+  "reply_by",
+  "status",
+  "suppliers_section",
+  "suppliers",
+  "offers_section",
+  "comparison_html",
+  "chosen_offer",
+  "chosen_price"
+ ],
+ "fields": [
+  {
+   "fieldname": "deal",
+   "fieldtype": "Link",
+   "label": "Trip request",
+   "options": "CRM Deal",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "label": "What is needed",
+   "options": "Room\nExtra bed\nChild\nTaxi per km\nTaxi per day\nGuide per day\nActivity per person\nMeal per person\nOther",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "destination",
+   "fieldtype": "Data",
+   "label": "Place",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Travel Agency",
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_when",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_from",
+   "fieldtype": "Date",
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "date_to",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "adults",
+   "fieldtype": "Int",
+   "label": "Adults",
+   "default": "1",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "children",
+   "fieldtype": "Int",
+   "label": "Children",
+   "default": "0",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Small Text",
+   "label": "Details for the supplier",
+   "reqd": 1,
+   "description": "e.g. 2 Deluxe rooms, breakfast, early check-in. The client's name and phone are never shown to suppliers."
+  },
+  {
+   "fieldname": "reply_by",
+   "fieldtype": "Datetime",
+   "label": "Reply by",
+   "reqd": 1,
+   "description": "Suppliers can't reply after this. Default: 24 hours after sending."
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nWaiting for offers\nClosed",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "suppliers_section",
+   "fieldtype": "Section Break",
+   "label": "Suppliers"
+  },
+  {
+   "fieldname": "suppliers",
+   "fieldtype": "Table",
+   "label": "Suppliers",
+   "options": "Price Request Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "offers_section",
+   "fieldtype": "Section Break",
+   "label": "Offers"
+  },
+  {
+   "fieldname": "comparison_html",
+   "fieldtype": "HTML",
+   "label": "Offers"
+  },
+  {
+   "fieldname": "chosen_offer",
+   "fieldtype": "Link",
+   "label": "Chosen offer",
+   "options": "Supplier Offer",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "chosen_offer.price",
+   "fieldname": "chosen_price",
+   "fieldtype": "Currency",
+   "label": "Chosen price",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Price Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "System Manager",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "Agency Owner",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "write": 1,
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "role": "Agency Staff"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:PRQ-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1
+}
