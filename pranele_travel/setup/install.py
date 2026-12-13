@@ -3,10 +3,13 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 from pranele_travel.agency import AGENCY, AGENCY_DOCTYPES, AGENCY_FIELD
 from pranele_travel.setup.enquiry import setup_enquiry
+from pranele_travel.setup.pipeline import setup_pipeline
 
 
 def after_install():
 	setup()
+	# Existing sites get the deal stages from the patch in patches.txt instead.
+	setup_pipeline()
 
 
 def after_migrate():
