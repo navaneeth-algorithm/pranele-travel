@@ -48,8 +48,14 @@ frappe.ui.form.on("Quote Line", {
 			});
 	},
 	price_source(frm, cdt, cdn) {
-		frappe.model.set_value(cdt, cdn, { supplier_offer: null, rate_contract: null, unit_cost: 0 });
+		frappe.model
+			.set_value(cdt, cdn, { supplier_offer: null, rate_contract: null, unit_cost: 0 })
+			.then(() => fill_contract_rate(frm, cdt, cdn));
 	},
+	supplier: fill_contract_rate,
+	service_type: fill_contract_rate,
+	service_date: fill_contract_rate,
+	description: fill_contract_rate,
 	qty: show_summary,
 	unit_cost: show_summary,
 	margin_percent: show_summary,
@@ -57,6 +63,37 @@ frappe.ui.form.on("Quote Line", {
 	option: show_summary,
 	lines_remove: show_summary,
 });
+
+// Show the contract rate as soon as the supplier is picked; the server checks it again on save.
+function fill_contract_rate(frm, cdt, cdn) {
+	const line = locals[cdt][cdn];
+	if (line.price_source !== "Rate contract" || !line.supplier || !line.service_type) return;
+	const date = line.service_date || frm.doc.travel_from;
+	if (!date) {
+		frappe.show_alert({
+			message: __("Give the line a date to look up the contract rate"),
+			indicator: "orange",
+		});
+		return;
+	}
+	const lookup = (description) =>
+		frappe.xcall("pranele_travel.pranele_travel.doctype.rate_contract.rate_contract.find_rate", {
+			supplier: line.supplier,
+			service_type: line.service_type,
+			date,
+			description: description || null,
+		});
+	lookup(line.description)
+		.then((rate) => (!rate.found && rate.reason === "no_rate" && line.description ? lookup(null) : rate))
+		.then((rate) => {
+			if (rate.found) {
+				frappe.model.set_value(cdt, cdn, { unit_cost: rate.rate, rate_contract: rate.rate_contract });
+			} else {
+				frappe.model.set_value(cdt, cdn, { unit_cost: 0, rate_contract: null });
+				frappe.show_alert({ message: rate.message, indicator: "orange" }, 7);
+			}
+		});
+}
 
 // The same sums the server makes on save, so the agent sees them while typing.
 function show_summary(frm) {
