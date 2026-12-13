@@ -19,16 +19,20 @@ class TestTrips(QuoteTestCase):
 	def test_won_creates_one_trip(self):
 		v1 = self.quote(self.family_lines())
 		v2 = new_version(v1.name)
+		quote = frappe.get_doc("Travel Quote", v2)
+		quote.update({"travel_from": "2027-01-15", "travel_to": "2027-01-17", "adults": 3})
+		quote.save()
 		set_status(v2, "Accepted")
 		self.mark_won()
 		trips = self.trips()
 		self.assertEqual(len(trips), 1)
 		trip = frappe.get_doc("Trip", trips[0])
 		self.assertEqual(trip.quote, v2)
-		self.assertEqual(trip.selling_price, 28560)
+		self.assertEqual(trip.selling_price, quote.standard_sell)
+		self.assertEqual(str(trip.travel_to), "2027-01-17")
 		self.assertEqual(
 			(trip.destination, str(trip.travel_from), trip.adults, trip.children, trip.agency, trip.status),
-			("Coorg", "2027-01-10", 2, 2, self.agency, "Planned"),
+			("Coorg", "2027-01-15", 3, 2, self.agency, "Planned"),
 		)
 		# marking Won again does not make a second trip
 		deal = frappe.get_doc("CRM Deal", self.deal.name)

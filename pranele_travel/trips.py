@@ -36,18 +36,23 @@ def create_trip_on_won(deal, method=None):
 		"contact",
 		order_by="is_primary desc, idx",
 	)
+
+	def pick(field):
+		"""The agreed quote's value first, then the deal's."""
+		return (quote.get(field) if quote else None) or deal.get(field)
+
 	trip = frappe.get_doc(
 		doctype="Trip",
 		deal=deal.name,
 		agency=deal.get("agency"),
-		client=client,
+		client=(quote.client if quote else None) or client,
 		quote=quote.name if quote else None,
 		selling_price=(quote.standard_sell if quote else None) or deal.get("deal_value"),
-		destination=deal.get("destination") or (quote.destination if quote else None),
-		travel_from=deal.get("travel_from"),
-		travel_to=deal.get("travel_to"),
-		adults=deal.get("adults"),
-		children=deal.get("children"),
+		destination=pick("destination"),
+		travel_from=pick("travel_from"),
+		travel_to=pick("travel_to"),
+		adults=pick("adults"),
+		children=pick("children"),
 	)
 	trip.insert(ignore_permissions=True)
 	frappe.msgprint(_("Trip {0} created").format(trip.name), alert=True, indicator="green")
