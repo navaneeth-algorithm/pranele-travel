@@ -1,7 +1,9 @@
 import frappe
 
 from pranele_travel.pranele_travel.doctype.travel_quote.travel_quote import new_version, set_status
+from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier import make_agency
 from pranele_travel.test_quotes import QuoteTestCase
+from pranele_travel.test_roles import make_user
 
 
 class TestTrips(QuoteTestCase):
@@ -52,12 +54,58 @@ class TestTrips(QuoteTestCase):
 		self.mark_won()
 		trip = self.trips()[0]
 		frappe.set_user("Administrator")
-		from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier import make_agency
-		from pranele_travel.test_roles import make_user
-
 		other = make_user("staff.tr2@example.com")
 		make_agency("Trips Agency 2", make_user("owner.tr2@example.com"), other)
 		frappe.set_user(other)
 		self.assertFalse(frappe.has_permission("Trip", "read", trip))
 		frappe.set_user(self.staff)
 		self.assertTrue(frappe.has_permission("Trip", "read", trip))
+
+
+class TestItinerary(QuoteTestCase):
+	def make_trip(self):
+		frappe.set_user("Administrator")
+		frappe.db.set_value("Travel Agency", self.agency, "logo", "/files/quotes-agency-logo.png")
+		trip = frappe.get_doc(
+			doctype="Trip",
+			deal=self.deal.name,
+			agency=self.agency,
+			destination="Coorg",
+			travel_from="2027-01-10",
+			travel_to="2027-01-12",
+			adults=1,
+			children=2,
+			selling_price=98765,
+			itinerary=[
+				{"day_date": "2027-01-10", "title": "Arrive in Madikeri", "hotel": "Coorg Hills Resort"},
+				{"day_date": "2027-01-11", "title": "Abbey Falls", "sightseeing": "Abbey Falls\nRaja's Seat"},
+				{"day_date": "2027-01-12", "title": "Head home", "meals": "Breakfast"},
+			],
+		).insert(ignore_permissions=True)
+		frappe.set_user(self.owner)
+		return trip
+
+	def test_pdf_has_days_and_logo_but_no_prices(self):
+		trip = self.make_trip()
+		html = frappe.get_print("Trip", trip.name, "Pranele Itinerary", no_letterhead=1)
+		for text in (
+			"Arrive in Madikeri",
+			"Abbey Falls",
+			"Raja&#39;s Seat",
+			"Day 3",
+			"quotes-agency-logo.png",
+			"Quotes Agency",
+			"1 adult, 2 children",
+		):
+			self.assertIn(text, html)
+		self.assertNotIn("98,765", html)
+		self.assertNotIn("98765", html)
+
+	def test_other_agency_cannot_print(self):
+		trip = self.make_trip()
+		frappe.set_user("Administrator")
+		other = make_user("staff.it2@example.com")
+		make_agency("Itinerary Agency 2", make_user("owner.it2@example.com"), other)
+		frappe.set_user(other)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_print("Trip", trip.name, "Pranele Itinerary")

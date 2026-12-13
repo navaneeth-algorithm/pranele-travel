@@ -20,6 +20,9 @@
   "column_break_trip",
   "adults",
   "children",
+  "itinerary_section",
+  "itinerary",
+  "itinerary_intro",
   "notes_section",
   "notes"
  ],
@@ -124,6 +127,23 @@
    "label": "Children"
   },
   {
+   "fieldname": "itinerary_section",
+   "fieldtype": "Section Break",
+   "label": "Day-by-day plan"
+  },
+  {
+   "fieldname": "itinerary",
+   "fieldtype": "Table",
+   "label": "Days",
+   "options": "Itinerary Day"
+  },
+  {
+   "fieldname": "itinerary_intro",
+   "fieldtype": "Small Text",
+   "label": "Note for the client",
+   "description": "Shown at the top of the itinerary PDF"
+  },
+  {
    "fieldname": "notes_section",
    "fieldtype": "Section Break",
    "label": "Notes"
@@ -136,7 +156,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 17:00:00.000000",
+ "modified": "2026-12-13 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Trip",
@@ -184,5 +204,6 @@
    "report": 1,
    "role": "Agency Staff"
   }
- ]
+ ],
+ "default_print_format": "Pranele Itinerary"
 }
