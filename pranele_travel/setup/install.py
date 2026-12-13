@@ -1,3 +1,7 @@
+import frappe
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+from pranele_travel.agency import AGENCY, AGENCY_DOCTYPES, AGENCY_FIELD
 from pranele_travel.setup.branding import setup_branding
 
 
@@ -10,4 +14,25 @@ def after_migrate():
 
 
 def setup():
+	create_custom_fields(get_custom_fields(), update=True)
+	# Records with no agency are hidden from agency staff instead of shown to every agency.
+	frappe.db.set_single_value("System Settings", "apply_strict_user_permissions", 1)
 	setup_branding()
+
+
+def get_custom_fields():
+	agency_field = {
+		"fieldname": AGENCY_FIELD,
+		"label": "Agency",
+		"fieldtype": "Link",
+		"options": AGENCY,
+		"in_standard_filter": 1,
+		"search_index": 1,
+		"insert_after": "naming_series",
+	}
+	fields = {}
+	for doctype in AGENCY_DOCTYPES:
+		meta = frappe.get_meta(doctype)
+		insert_after = "naming_series" if meta.has_field("naming_series") else meta.fields[0].fieldname
+		fields[doctype] = [{**agency_field, "insert_after": insert_after}]
+	return fields
