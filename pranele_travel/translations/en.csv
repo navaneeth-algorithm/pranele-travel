@@ -1,0 +1,180 @@
+A Lead requires either a person's name or an organization's name,An Enquiry requires either a person's name or an organization's name
+"A deal is a sale you are working on. Create one, or convert a lead into a deal once it looks promising.","A trip request is a sale you are working on. Create one, or convert an enquiry into a trip request once it looks promising."
+"A lead is someone who might buy from you. Add one yourself, import a list, or capture them from a web form.","An enquiry is someone who might buy from you. Add one yourself, import a list, or capture them from a web form."
+A lead sync source is already enabled for this Facebook Lead Form!,An enquiry sync source is already enabled for this Facebook Enquiry Form!
+Add your first lead,Add your first enquiry
+"Add, edit, and manage sources for automatic lead syncing to your CRM.","Add, edit, and manage sources for automatic enquiry syncing to your CRM."
+Any failed lead syncs will show up here,Any failed enquiry syncs will show up here
+Are you sure you want to convert {0} lead(s) to deal(s)?,Are you sure you want to convert {0} enquiry(s) to trip request(s)?
+Auto Update Expected Deal Value,Auto Update Expected Trip Request Value
+Auto update Expected Deal Value,Auto update Expected Trip Request Value
+Auto-assign leads/deals to the right sales user based on predefined conditions.,Auto-assign enquiries/trip requests to the right sales user based on predefined conditions.
+"Automatically enrich new Leads, Deals and Organizations in the background when they have a website. When off, use the Enrich button on the record.","Automatically enrich new Enquiries, Trip requests and Organizations in the background when they have a website. When off, use the Enrich button on the record."
+Automatically sets communication status to “Open” for the lead or deal when a new communication is created. Applies only when SLA is enabled,Automatically sets communication status to “Open” for the enquiry or trip request when a new communication is created. Applies only when SLA is enabled
+Automatically sets communication status to “Replied” for the lead or deal when a response is received. Applies only when SLA is enabled,Automatically sets communication status to “Replied” for the enquiry or trip request when a response is received. Applies only when SLA is enabled
+"Automatically update ""Expected Deal Value"" based on the total value of associated products in a deal","Automatically update ""Expected Trip request Value"" based on the total value of associated products in a trip request"
+Average deal value of non won/lost deals,Average trip request value of non won/lost trip requests
+Average deal value of ongoing & won deals,Average trip request value of ongoing & won trip requests
+Average deal value of won deals,Average trip request value of won trip requests
+Average time taken from deal creation to deal closure,Average time taken from trip request creation to trip request closure
+Average time taken from lead creation to deal closure,Average time taken from enquiry creation to trip request closure
+Avg Deal Value,Avg Trip Request Value
+Avg Ongoing Deal Value,Avg Ongoing Trip Request Value
+Avg Time to Close a Deal,Avg Time to Close a Trip Request
+Avg Time to Close a Lead,Avg Time to Close an Enquiry
+Avg Won Deal Value,Avg Won Trip Request Value
+Avg. deal value,Avg. trip request value
+Avg. ongoing deal value,Avg. ongoing trip request value
+Avg. time to close a deal,Avg. time to close a trip request
+Avg. time to close a lead,Avg. time to close an enquiry
+Avg. won deal value,Avg. won trip request value
+Bring in your leads,Bring in your enquiries
+CRM Deal has no field {0},CRM Trip request has no field {0}
+"Calls made through Twilio or Exotel are logged here, along with calls you log by hand on a lead or deal.","Calls made through Twilio or Exotel are logged here, along with calls you log by hand on an enquiry or trip request."
+Cannot convert a lead with status {0},Cannot convert an enquiry with status {0}
+Cannot convert a lost lead to deal,Cannot convert a lost enquiry to trip request
+Capture leads and deals from public forms you embed on your website.,Capture enquiries and trip requests from public forms you embed on your website.
+Capturing Leads,Capturing Enquiries
+Choose a lead temperature,Choose an enquiry temperature
+Choose how the dashboard forecasts deals and shows currency.,Choose how the dashboard forecasts trip requests and shows currency.
+Choose which leads/deals are affected by this policy.,Choose which enquiries/trip requests are affected by this policy.
+Common reasons for losing deals,Common reasons for losing trip requests
+"Contacts are the people you talk to at your leads and customers. They are added when you convert a lead, or you can add them here.","Contacts are the people you talk to at your enquiries and customers. They are added when you convert an enquiry, or you can add them here."
+Convert lead to deal,Convert enquiry to trip request
+Convert to Deal,Convert to Trip Request
+Create Deal,Create Trip Request
+Create Lead,Create Enquiry
+Create Lead from Incoming Emails,Create Enquiry from Incoming Emails
+Create a quotation from this deal to see it here.,Create a quotation from this trip request to see it here.
+Create customer in ERPNext when the deal status is changed,Create customer in ERPNext when the trip request status is changed
+Create one to start capturing leads.,Create one to start capturing enquiries.
+Create quotation button on deal page and auto customer creation on deal status change will be disabled. Are you sure?,Create quotation button on trip request page and auto customer creation on trip request status change will be disabled. Are you sure?
+Created Deal {0},Created Trip Request {0}
+"Daily performance of leads, deals, and wins","Daily performance of enquiries, trip requests, and wins"
+Deal,Trip Request
+Deal Owner,Trip Request Owner
+Deal Status,Trip Request Status
+Deal Value,Trip Request Value
+Deal field overrides must be a JSON object,Trip request field overrides must be a JSON object
+Deal generation channel analysis,Trip request generation channel analysis
+Deal status is required,Trip request status is required
+Deal value,Trip request value
+Deals,Trip Requests
+Deals by Ongoing & Won Stage,Trip Requests by Ongoing & Won Stage
+Deals by Salesperson,Trip Requests by Salesperson
+Deals by Source,Trip Requests by Source
+Deals by Stage,Trip Requests by Stage
+Deals by Territory,Trip Requests by Territory
+Deals by ongoing & won stage,Trip requests by ongoing & won stage
+Deals by salesperson,Trip requests by salesperson
+Deals by source,Trip requests by source
+Deals by stage,Trip requests by stage
+Deals by territory,Trip requests by territory
+Email From Lead,Email From Enquiry
+Error converting to deal: {0},Error converting to trip request: {0}
+Error creating lead sync source,Error creating enquiry sync source
+Error creating lead: {0},Error creating enquiry: {0}
+Error syncing lead,Error syncing enquiry
+Error syncing leads,Error syncing enquiries
+Error updating lead sync source,Error updating enquiry sync source
+Expected Deal Value,Expected Trip Request Value
+Expected deal value is required.,Expected trip request value is required.
+"Explore with sample leads, deals and tasks. Clear them anytime.","Explore with sample enquiries, trip requests and tasks. Clear them anytime."
+Facebook Lead Form,Facebook Enquiry Form
+Facebook Lead ID,Facebook Enquiry ID
+Failed to delete lead sync source,Failed to delete enquiry sync source
+"Fill in company details on Leads, Deals and Organizations from their website.","Fill in company details on Enquiries, Trip requests and Organizations from their website."
+Geographic distribution of deals and revenue,Geographic distribution of trip requests and revenue
+"If enabled, a lead will be automatically created when an incoming email is received from an unknown contact.","If enabled, an enquiry will be automatically created when an incoming email is received from an unknown contact."
+Import leads from CSV,Import enquiries from CSV
+Import {0} leads,Import {0} enquiries
+Importing leads...,Importing enquiries...
+Importing {0} of {1} leads...,Importing {0} of {1} enquiries...
+Invalid deal,Invalid trip request
+Invalid lead details supplied.,Invalid enquiry details supplied.
+Lead,Enquiry
+Lead Data,Enquiry Data
+Lead Details,Enquiry Details
+Lead Name,Traveller Name
+Lead Owner,Enquiry Owner
+Lead Owner cannot be same as the Lead Email Address,Enquiry Owner cannot be same as the Enquiry Email Address
+Lead Score,Enquiry Score
+Lead Sources,Enquiry Sources
+Lead Syncing,Enquiry Syncing
+Lead Temperature,Enquiry Temperature
+Lead and deal visibility will no longer be restricted by the reporting tree. Are you sure?,Enquiry and trip request visibility will no longer be restricted by the reporting tree. Are you sure?
+Lead field,Enquiry field
+Lead field for {0},Enquiry field for {0}
+Lead from call {0},Enquiry from call {0}
+Lead generation channel analysis,Enquiry generation channel analysis
+Lead is now {0},Enquiry is now {0}
+Lead score {0} → {1}{2},Enquiry score {0} → {1}{2}
+Lead sync source created successfully,Enquiry sync source created successfully
+Lead sync source deleted successfully,Enquiry sync source deleted successfully
+Lead temperature must be one of {0},Enquiry temperature must be one of {0}
+Lead to deal conversion pipeline,Enquiry to trip request conversion pipeline
+Lead {0} is already converted to Deal {1},Enquiry {0} is already converted to Trip request {1}
+Leads,Enquiries
+Leads by Source,Enquiries by Source
+Leads by source,Enquiries by source
+Lost Deal Reasons,Lost Trip Request Reasons
+Lost deal reasons,Lost trip request reasons
+"Makes ""Expected Closure Date"" and ""Expected Deal Value"" mandatory for deal value forecasting","Makes ""Expected Closure Date"" and ""Expected Trip Request Value"" mandatory for trip request value forecasting"
+Mark lead/deal as replied on response,Mark enquiry/trip request as replied on response
+Match each column in your file to a lead field.,Match each column in your file to an enquiry field.
+My Open Deals,My Open Trip Requests
+New Deal,New Trip Request
+New Lead Sync Source,New Enquiry Sync Source
+No deals yet,No trip requests yet
+No leads yet,No enquiries yet
+Not allowed to add contact to Deal,Not allowed to add contact to Trip request
+Not allowed to convert Lead to Deal,Not allowed to convert Enquiry to Trip request
+Not allowed to remove contact from Deal,Not allowed to remove contact from Trip request
+Not allowed to set primary contact for Deal,Not allowed to set primary contact for Trip request
+Notes keep what you learned on a call or in a meeting next to the lead or deal it belongs to.,Notes keep what you learned on a call or in a meeting next to the enquiry or trip request it belongs to.
+Number of deals,Number of trip requests
+Number of deals and total value per salesperson,Number of trip requests and total value per salesperson
+Ongoing Deals,Ongoing Trip Requests
+Ongoing deals,Ongoing trip requests
+Or create leads manually,Or create enquiries manually
+Organizations are the companies your contacts and deals belong to.,Organizations are the companies your contacts and trip requests belong to.
+Please select a lead gen form before syncing!,Please select an enquiry gen form before syncing!
+Please specify a reason for losing the deal.,Please specify a reason for losing the trip request.
+Please specify a reason for losing the lead.,Please specify a reason for losing the enquiry.
+Please specify the reason for losing the deal.,Please specify the reason for losing the trip request.
+Please specify the reason for losing the lead.,Please specify the reason for losing the enquiry.
+Projected vs actual revenue based on deal probability,Projected vs actual revenue based on trip request probability
+Pull replies into lead and deal timelines,Pull replies into enquiry and trip request timelines
+Reopen lead/deal on new communication,Reopen enquiry/trip request on new communication
+Restrict visibility of Leads and Deals based on a reporting tree.,Restrict visibility of Enquiries and Trip requests based on a reporting tree.
+Reused Deal {0},Reused Trip Request {0}
+Select the deal status to trigger the auto customer creation in ERPNext,Select the trip request status to trigger the auto customer creation in ERPNext
+"Send and receive email from the CRM, and keep every conversation on the right lead or deal.","Send and receive email from the CRM, and keep every conversation on the right enquiry or trip request."
+Start with sample 10 leads,Start with sample 10 enquiries
+"Start with the leads you already have, or explore the CRM with sample data first.","Start with the enquiries you already have, or explore the CRM with sample data first."
+"Tasks are to-dos for you and your team, like a follow-up call or sending a quote. Add them here or from a lead or deal.","Tasks are to-dos for you and your team, like a follow-up call or sending a quote. Add them here or from an enquiry or trip request."
+Total Leads,Total Enquiries
+Total leads,Total enquiries
+Total number of leads,Total number of enquiries
+Total number of non won/lost deals,Total number of non won/lost trip requests
+Total number of won deals based on its closure date,Total number of won trip requests based on its closure date
+Update the modified timestamp on new email communication & comments for leads & deals,Update the modified timestamp on new email communication & comments for enquiries & trip requests
+Upload a spreadsheet of your existing leads.,Upload a spreadsheet of your existing enquiries.
+Use New Deal to create a deal for this contact.,Use New Trip request to create a trip request for this contact.
+Use New Deal to create a deal for this organization.,Use New Trip request to create a trip request for this organization.
+"Welcome {0}, lets add your first lead","Welcome {0}, lets add your first enquiry"
+Won Deals,Won Trip Requests
+Won deals,Won trip requests
+You are not permitted to create leads.,You are not permitted to create enquiries.
+You will need a Meta developer account and an access token to sync leads from Facebook. Read more,You will need a Meta developer account and an access token to sync enquiries from Facebook. Read more
+"You won't see this guided setup again. You can still connect email, import leads and invite your team from Settings.","You won't see this guided setup again. You can still connect email, import enquiries and invite your team from Settings."
+converted the lead to this deal,converted the enquiry to this trip request
+created this deal,created this trip request
+created this lead,created this enquiry
+deal,trip request
+deals,trip requests
+lead,enquiry
+leads,enquiries
+{0} leads are ready to import. Here are the first few rows.,{0} enquiries are ready to import. Here are the first few rows.
+"{0} leads imported, {1} rows failed.","{0} enquiries imported, {1} rows failed."
+{0} leads imported.,{0} enquiries imported.
