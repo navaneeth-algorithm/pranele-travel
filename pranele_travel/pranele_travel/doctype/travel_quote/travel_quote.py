@@ -43,12 +43,24 @@ class TravelQuote(Document):
 			self.title = " ".join(filter(None, [self.destination, _("trip")])) if self.destination else None
 
 	def validate(self):
+		self.check_not_replaced()
 		if self.travel_to and self.travel_from and getdate(self.travel_to) < getdate(self.travel_from):
 			frappe.throw(_("'To' cannot be before 'From'"))
 		self.check_same_agency("CRM Deal", self.deal)
 		for line in self.lines:
 			self.price_line(line)
 		self.set_totals()
+
+	def check_not_replaced(self):
+		"""A replaced version stays as it was sent; changes go into the latest version."""
+		if self.is_new() or self.flags.replacing:
+			return
+		if frappe.db.get_value("Travel Quote", self.name, "status") == "Replaced":
+			frappe.throw(
+				_("Version {0} was replaced by {1}. Make your changes there.").format(
+					self.version, self.replaced_by
+				)
+			)
 
 	def check_same_agency(self, doctype, name, label=None):
 		"""Everything on a quote must belong to the quote's agency."""
@@ -74,32 +86,32 @@ class TravelQuote(Document):
 		elif line.price_source == "Rate contract":
 			if not line.supplier:
 				frappe.throw(_("{0}: pick the supplier to look up its contract rate").format(row))
-			contract_supplier = line.rate_contract and frappe.db.get_value(
-				"Rate Contract", line.rate_contract, "supplier"
-			)
-			if not line.unit_cost or contract_supplier != line.supplier:
-				day = str(line.service_date or self.travel_from or "")
-				if not day:
-					frappe.throw(_("{0}: give a date to look up the contract rate").format(row))
+			day = str(line.service_date or self.travel_from or "")
+			if not day:
+				frappe.throw(_("{0}: give a date to look up the contract rate").format(row))
+			# look the rate up again whenever what it depends on changes
+			key = "|".join([line.supplier, line.service_type or "", day, line.description or ""])
+			if not line.unit_cost or not line.rate_contract or line.rate_key != key:
 				rate = find_rate(line.supplier, line.service_type, day, line.description)
 				if not rate["found"] and rate["reason"] == "no_rate" and line.description:
 					# the line's wording rarely matches the contract's exactly
 					rate = find_rate(line.supplier, line.service_type, day)
 				if not rate["found"]:
-					frappe.throw(
-						_("{0}: {1}. Type the price by hand or ask the supplier.").format(
-							row, rate["message"]
-						)
-					)
+					message = rate["message"]
+					if rate["reason"] != "blackout":
+						message += ". " + _("Type the price by hand or ask the supplier.")
+					frappe.throw(_("{0}: {1}").format(row, message))
 				line.rate_contract = rate["rate_contract"]
 				line.unit_cost = rate["rate"]
+				line.rate_key = key
 		else:
 			line.supplier_offer = None
 			line.rate_contract = None
+			line.rate_key = None
 		self.check_same_agency("Travel Supplier", line.supplier, "Supplier")
 		if flt(line.unit_cost) < 0 or flt(line.qty) < 0:
 			frappe.throw(_("{0}: price and quantity cannot be negative").format(row))
-		margin = flt(line.margin_percent) or flt(self.margin_percent)
+		margin = flt(line.margin_percent) if line.own_margin else flt(self.margin_percent)
 		line.cost = flt(flt(line.qty) * flt(line.unit_cost), 2)
 		line.sell_price = flt(line.cost * (1 + margin / 100), 2)
 
@@ -123,3 +135,64 @@ class TravelQuote(Document):
 		"""The options this quote offers: the ones its lines name, or just Standard."""
 		named = {line.option for line in self.lines if line.option in OPTIONS}
 		return [o for o in OPTIONS if o in named] or ["Standard"]
+
+
+STATUS_CHANGES = {"Sent": ("Draft",), "Accepted": ("Draft", "Sent")}
+
+
+@frappe.whitelist()
+def new_version(quote: str) -> str:
+	"""Copy a quote into its next version; the old one is kept and marked Replaced."""
+	old = frappe.get_doc("Travel Quote", quote)
+	old.check_permission("write")
+	if old.status == "Replaced":
+		frappe.throw(_("Version {0} was already replaced by {1}").format(old.version, old.replaced_by))
+	new = frappe.copy_doc(old)
+	new.version = (old.version or 1) + 1
+	new.replaces = old.name
+	new.status = "Draft"
+	new.insert()
+	old.flags.replacing = True
+	old.db_set({"status": "Replaced", "replaced_by": new.name})
+	old.add_comment("Info", _("Replaced by version {0} ({1})").format(new.version, new.name))
+	return new.name
+
+
+@frappe.whitelist()
+def set_status(quote: str, status: str) -> str:
+	"""Mark a quote Sent or Accepted."""
+	doc = frappe.get_doc("Travel Quote", quote)
+	doc.check_permission("write")
+	if doc.status not in STATUS_CHANGES.get(status, ()):
+		frappe.throw(_("A {0} quote cannot be marked {1}").format(_(doc.status), _(status)))
+	doc.db_set("status", status)
+	return status
+
+
+@frappe.whitelist()
+def get_versions(quote: str) -> list[dict]:
+	"""Every version of this quote, oldest first."""
+	doc = frappe.get_doc("Travel Quote", quote)
+	doc.check_permission("read")
+	first = doc
+	seen = {doc.name}
+	while first.replaces and first.replaces not in seen:
+		first = frappe.get_doc("Travel Quote", first.replaces)
+		seen.add(first.name)
+	versions = []
+	current = first
+	while current:
+		versions.append(
+			{
+				"name": current.name,
+				"version": current.version,
+				"status": current.status,
+				"standard_sell": current.standard_sell,
+				"modified": current.modified,
+			}
+		)
+		nxt = current.replaced_by
+		current = (
+			frappe.get_doc("Travel Quote", nxt) if nxt and nxt not in {v["name"] for v in versions} else None
+		)
+	return versions

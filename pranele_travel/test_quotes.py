@@ -2,6 +2,11 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from pranele_travel.pranele_travel.doctype.rate_contract.test_rate_contract import make_contract, room
+from pranele_travel.pranele_travel.doctype.travel_quote.travel_quote import (
+	get_versions,
+	new_version,
+	set_status,
+)
 from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier import (
 	make_agency,
 	make_supplier,
@@ -9,7 +14,9 @@ from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier 
 from pranele_travel.test_roles import make_user
 
 
-class TestTravelQuote(IntegrationTestCase):
+class QuoteTestCase(IntegrationTestCase):
+	"""One agency with a trip request, a hotel on contract and a taxi offer."""
+
 	def setUp(self):
 		frappe.set_user("Administrator")
 		self.owner = make_user("owner.qt@example.com")
@@ -65,6 +72,8 @@ class TestTravelQuote(IntegrationTestCase):
 			{"service_type": "Guide per day", "description": "Local guide", "qty": 2, "unit_cost": 1500},
 		]
 
+
+class TestTravelQuote(QuoteTestCase):
 	def test_family_of_four_totals(self):
 		quote = self.quote(self.family_lines())
 		hotel, taxi, guide = quote.lines
@@ -85,8 +94,14 @@ class TestTravelQuote(IntegrationTestCase):
 		)
 
 	def test_line_margin_beats_quote_margin(self):
-		quote = self.quote([{"service_type": "Other", "qty": 1, "unit_cost": 1000, "margin_percent": 20}])
+		quote = self.quote(
+			[
+				{"service_type": "Other", "qty": 1, "unit_cost": 1000, "own_margin": 1, "margin_percent": 20},
+				{"service_type": "Other", "qty": 1, "unit_cost": 500, "own_margin": 1, "margin_percent": 0},
+			]
+		)
 		self.assertEqual(quote.lines[0].sell_price, 1200)
+		self.assertEqual(quote.lines[1].sell_price, 500)
 
 	def test_three_options_side_by_side(self):
 		quote = self.quote(
@@ -116,6 +131,35 @@ class TestTravelQuote(IntegrationTestCase):
 				]
 			)
 
+	def test_rate_looked_up_again_when_date_changes(self):
+		make_contract(self.hotel, "2027-04-01", "2027-06-30", [room(3000)])
+		quote = self.quote(self.family_lines())
+		self.assertEqual(quote.lines[0].unit_cost, 4500)
+		quote.lines[0].service_date = "2027-05-01"
+		quote.save()
+		self.assertEqual(quote.lines[0].unit_cost, 3000)
+
+	def test_blackout_message_said_once(self):
+		make_contract(
+			self.hotel,
+			"2027-04-01",
+			"2027-06-30",
+			[room(3000)],
+			[{"from_date": "2027-05-01", "to_date": "2027-05-02", "reason": "Festival"}],
+		)
+		with self.assertRaises(frappe.ValidationError) as caught:
+			self.quote(
+				[
+					{
+						"service_type": "Room",
+						"supplier": self.hotel,
+						"price_source": "Rate contract",
+						"service_date": "2027-05-01",
+					}
+				]
+			)
+		self.assertEqual(str(caught.exception).lower().count("ask the supplier"), 1)
+
 	def test_other_agencys_supplier_refused(self):
 		frappe.set_user("Administrator")
 		other_owner = make_user("owner.qt2@example.com")
@@ -133,3 +177,65 @@ class TestTravelQuote(IntegrationTestCase):
 		make_agency("Quotes Agency 3", make_user("owner.qt3@example.com"), other)
 		frappe.set_user(other)
 		self.assertFalse(frappe.has_permission("Travel Quote", "read", quote.name))
+
+
+class TestQuoteVersions(QuoteTestCase):
+	def test_new_version_keeps_the_old_one(self):
+		v1 = self.quote(self.family_lines())
+		v2 = frappe.get_doc("Travel Quote", new_version(v1.name))
+		v2.lines[2].unit_cost = 2000
+		v2.save()
+		v1.reload()
+		self.assertEqual((v1.status, v1.replaced_by, v1.version), ("Replaced", v2.name, 1))
+		self.assertEqual((v2.status, v2.replaces, v2.version), ("Draft", v1.name, 2))
+		self.assertEqual(v1.lines[2].unit_cost, 1500)
+		self.assertEqual(v1.standard_cost, 25500)
+		self.assertEqual(v2.standard_cost, 26500)
+
+	def test_replaced_version_cannot_change(self):
+		v1 = self.quote(self.family_lines())
+		new_version(v1.name)
+		v1.reload()
+		v1.notes = "late change"
+		with self.assertRaisesRegex(frappe.ValidationError, "was replaced"):
+			v1.save()
+		with self.assertRaises(frappe.ValidationError):
+			new_version(v1.name)
+
+	def test_versions_listed_in_order(self):
+		v1 = self.quote(self.family_lines())
+		v2 = new_version(v1.name)
+		v3 = new_version(v2)
+		listed = get_versions(v2)
+		self.assertEqual([v["name"] for v in listed], [v1.name, v2, v3])
+		self.assertEqual([v["status"] for v in listed], ["Replaced", "Replaced", "Draft"])
+
+	def test_status_changes(self):
+		quote = self.quote(self.family_lines())
+		set_status(quote.name, "Sent")
+		set_status(quote.name, "Accepted")
+		self.assertEqual(frappe.db.get_value("Travel Quote", quote.name, "status"), "Accepted")
+		with self.assertRaises(frappe.ValidationError):
+			set_status(quote.name, "Sent")
+
+
+class TestDealDetails(QuoteTestCase):
+	def test_new_quote_copies_trip_details(self):
+		from pranele_travel.quotes import deal_details
+
+		frappe.set_user(self.owner)
+		details = deal_details(self.deal.name)
+		self.assertEqual(
+			(details["destination"], str(details["travel_from"]), details["adults"], details["children"]),
+			("Coorg", "2027-01-10", 2, 2),
+		)
+
+	def test_other_agency_cannot_read_trip_details(self):
+		from pranele_travel.quotes import deal_details
+
+		frappe.set_user("Administrator")
+		other = make_user("staff.qt4@example.com")
+		make_agency("Quotes Agency 4", make_user("owner.qt4@example.com"), other)
+		frappe.set_user(other)
+		with self.assertRaises(frappe.PermissionError):
+			deal_details(self.deal.name)

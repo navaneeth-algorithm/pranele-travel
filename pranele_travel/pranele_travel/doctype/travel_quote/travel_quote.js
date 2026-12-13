@@ -4,11 +4,28 @@
 const QUOTE_OPTIONS = ["Budget", "Standard", "Premium"];
 
 frappe.ui.form.on("Travel Quote", {
+	onload(frm) {
+		if (frm.is_new() && !frm.doc.deal) {
+			const deal = pending_deal("Travel Quote");
+			if (deal) frm.set_value("deal", deal);
+		}
+	},
+	deal(frm) {
+		copy_deal_details(frm, {
+			client: "client",
+			destination: "destination",
+			travel_from: "travel_from",
+			travel_to: "travel_to",
+			adults: "adults",
+			children: "children",
+		});
+	},
 	refresh(frm) {
 		show_summary(frm);
 		frm.set_query("supplier_offer", "lines", () => ({
 			filters: { status: ["!=", "Not chosen"] },
 		}));
+		if (!frm.is_new()) add_version_buttons(frm);
 		if (!frm.is_new() && frm.doc.deal) {
 			frm.add_custom_button(__("Open trip request"), () =>
 				window.open("/crm/deals/" + encodeURIComponent(frm.doc.deal), "_blank"),
@@ -42,6 +59,7 @@ frappe.ui.form.on("Quote Line", {
 	qty: show_summary,
 	unit_cost: show_summary,
 	margin_percent: show_summary,
+	own_margin: show_summary,
 	option: show_summary,
 	lines_remove: show_summary,
 });
@@ -85,7 +103,10 @@ function show_summary(frm) {
 	const options = named.length ? named : ["Standard"];
 	const sell = (l) => {
 		const cost = flt(l.qty) * flt(l.unit_cost);
-		return [cost, cost * (1 + (flt(l.margin_percent) || flt(frm.doc.margin_percent)) / 100)];
+		return [
+			cost,
+			cost * (1 + (l.own_margin ? flt(l.margin_percent) : flt(frm.doc.margin_percent)) / 100),
+		];
 	};
 	const cells = options.map((option) => {
 		let cost = 0;
@@ -116,4 +137,84 @@ function show_summary(frm) {
 				${row(__("Per person ({0})", [people]), "per_person", true)}
 			</tbody>
 		</table>`);
+}
+
+const QUOTE_METHOD = "pranele_travel.pranele_travel.doctype.travel_quote.travel_quote.";
+
+function add_version_buttons(frm) {
+	if (frm.doc.status === "Replaced") {
+		frm.set_read_only();
+		frm.dashboard.set_headline(
+			__("Version {0} was replaced by {1}.", [
+				frm.doc.version,
+				`<a href="/desk/travel-quote/${encodeURIComponent(frm.doc.replaced_by)}">${frappe.utils.escape_html(
+					frm.doc.replaced_by,
+				)}</a>`,
+			]),
+		);
+	} else {
+		frm.add_custom_button(__("Save as new version"), () => {
+			const go = () =>
+				frappe.call({
+					method: QUOTE_METHOD + "new_version",
+					args: { quote: frm.doc.name },
+					freeze: true,
+					callback: (r) => frappe.set_route("Form", "Travel Quote", r.message),
+				});
+			frm.is_dirty() ? frm.save().then(go) : go();
+		});
+		const mark = (status) =>
+			frappe.call({
+				method: QUOTE_METHOD + "set_status",
+				args: { quote: frm.doc.name, status },
+				callback: () => frm.reload_doc(),
+			});
+		if (frm.doc.status === "Draft")
+			frm.add_custom_button(__("Mark as sent"), () => mark("Sent"), __("Status"));
+		if (["Draft", "Sent"].includes(frm.doc.status))
+			frm.add_custom_button(__("Mark as accepted"), () => mark("Accepted"), __("Status"));
+	}
+	if (frm.doc.version > 1 || frm.doc.replaced_by) show_versions(frm);
+}
+
+function show_versions(frm) {
+	frappe.call({
+		method: QUOTE_METHOD + "get_versions",
+		args: { quote: frm.doc.name },
+		callback(r) {
+			const rows = (r.message || [])
+				.map((v) => {
+					const label = `${__("Version {0}", [v.version])}: ${__(v.status)}, ${format_currency(v.standard_sell)}`;
+					return v.name === frm.doc.name
+						? `<b>${label}</b>`
+						: `<a href="/desk/travel-quote/${encodeURIComponent(v.name)}">${label}</a>`;
+				})
+				.join(" · ");
+			frm.dashboard.add_comment(`${__("Versions")}: ${rows}`, "blue", true);
+		},
+	});
+}
+
+// A New quote / Ask suppliers button on the CRM deal page leaves the trip request here.
+function pending_deal(doctype) {
+	const key = "pranele:new:" + doctype;
+	const saved = JSON.parse(localStorage.getItem(key) || "null");
+	localStorage.removeItem(key);
+	if (saved && Date.now() - saved.at < 2 * 60 * 1000) return saved.deal;
+	return new URLSearchParams(window.location.search).get("deal");
+}
+
+function copy_deal_details(frm, fields) {
+	if (!frm.doc.deal) return;
+	frappe.call({
+		method: "pranele_travel.quotes.deal_details",
+		args: { deal: frm.doc.deal },
+		callback({ message }) {
+			for (const [field, from] of Object.entries(fields)) {
+				if (message[from] && (!frm.doc[field] || (field === "adults" && frm.doc[field] === 1))) {
+					frm.set_value(field, message[from]);
+				}
+			}
+		},
+	});
 }

@@ -243,7 +243,12 @@ DEAL_JS = """function setupForm({ doc }) {
 		actions: [
 			{
 				label: __("Ask suppliers for prices"),
-				onClick: () => window.open("/desk/price-request/new?deal=" + encodeURIComponent(doc.name), "_blank"),
+				onClick: () => {
+					// the desk drops the ?deal= part when it opens a new form, so the form also
+					// picks the trip request up from here
+					localStorage.setItem("pranele:new:Price Request", JSON.stringify({ deal: doc.name, at: Date.now() }))
+					window.open("/desk/price-request/new?deal=" + encodeURIComponent(doc.name), "_blank")
+				},
 			},
 		],
 	}
