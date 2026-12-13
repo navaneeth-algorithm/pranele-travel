@@ -1,0 +1,159 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "supplier",
+  "supplier_name",
+  "supplier_type",
+  "agency",
+  "column_break_dates",
+  "valid_from",
+  "valid_to",
+  "rates_section",
+  "rates",
+  "blackout_section",
+  "blackout_dates",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Travel Supplier",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fetch_from": "supplier.supplier_name",
+   "fieldname": "supplier_name",
+   "fieldtype": "Data",
+   "label": "Supplier name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "supplier.supplier_type",
+   "fieldname": "supplier_type",
+   "fieldtype": "Data",
+   "label": "Type",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Travel Agency",
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_dates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid from",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valid_to",
+   "fieldtype": "Date",
+   "label": "Valid to",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rates_section",
+   "fieldtype": "Section Break",
+   "label": "Rates"
+  },
+  {
+   "fieldname": "rates",
+   "fieldtype": "Table",
+   "label": "Rates",
+   "options": "Rate Line",
+   "reqd": 1
+  },
+  {
+   "fieldname": "blackout_section",
+   "fieldtype": "Section Break",
+   "label": "Blackout dates",
+   "description": "Days these rates don't apply. The supplier has to be asked for a price."
+  },
+  {
+   "fieldname": "blackout_dates",
+   "fieldtype": "Table",
+   "label": "Blackout dates",
+   "options": "Blackout Date"
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes",
+   "description": "Child age limits, cancellation terms, anything else agreed"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Rate Contract",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "System Manager",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "Agency Owner",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "create": 1,
+   "write": 1,
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "role": "Agency Staff"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:RC-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "supplier_name",
+ "show_title_field_in_link": 1,
+ "track_changes": 1
+}
