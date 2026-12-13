@@ -73,7 +73,8 @@ class TestItinerary(QuoteTestCase):
 			destination="Coorg",
 			travel_from="2027-01-10",
 			travel_to="2027-01-12",
-			adults=2,
+			adults=1,
+			children=2,
 			selling_price=98765,
 			itinerary=[
 				{"day_date": "2027-01-10", "title": "Arrive in Madikeri", "hotel": "Coorg Hills Resort"},
@@ -94,6 +95,7 @@ class TestItinerary(QuoteTestCase):
 			"Day 3",
 			"quotes-agency-logo.png",
 			"Quotes Agency",
+			"1 adult, 2 children",
 		):
 			self.assertIn(text, html)
 		self.assertNotIn("98,765", html)

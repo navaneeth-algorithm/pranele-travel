@@ -20,10 +20,13 @@ frappe.ui.form.on("Trip", {
 });
 
 function add_days(frm) {
-	let day = frm.doc.travel_from;
-	while (day <= frm.doc.travel_to) {
-		frm.add_child("itinerary", { day_date: day });
-		day = frappe.datetime.add_days(day, 1);
+	// frappe.datetime.add_days returns a full timestamp, which the date field misreads,
+	// so step through the days as plain YYYY-MM-DD dates
+	const day = moment(frm.doc.travel_from, "YYYY-MM-DD");
+	const last = moment(frm.doc.travel_to, "YYYY-MM-DD");
+	for (let n = 0; n < 60 && !day.isAfter(last, "day"); n++) {
+		frm.add_child("itinerary", { day_date: day.format("YYYY-MM-DD") });
+		day.add(1, "days");
 	}
 	frm.refresh_field("itinerary");
 	frm.dirty();
