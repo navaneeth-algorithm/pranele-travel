@@ -4,6 +4,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from pranele_travel.agency import AGENCY, AGENCY_DOCTYPES, AGENCY_FIELD
 from pranele_travel.clients import setup_clients
 from pranele_travel.roles import setup_roles
+from pranele_travel.setup.branding import setup_branding
 from pranele_travel.setup.enquiry import setup_enquiry
 from pranele_travel.setup.pipeline import setup_pipeline
 
@@ -24,6 +25,7 @@ def setup():
 	frappe.db.set_single_value("System Settings", "apply_strict_user_permissions", 1)
 	setup_roles()
 	setup_clients()
+	setup_branding()
 	setup_enquiry()
 
 
