@@ -37,6 +37,7 @@ frappe.ui.form.on("Quote Line", {
 	qty: show_summary,
 	unit_cost: show_summary,
 	margin_percent: show_summary,
+	own_margin: show_summary,
 	option: show_summary,
 	lines_remove: show_summary,
 });
@@ -49,7 +50,10 @@ function show_summary(frm) {
 	const options = named.length ? named : ["Standard"];
 	const sell = (l) => {
 		const cost = flt(l.qty) * flt(l.unit_cost);
-		return [cost, cost * (1 + (flt(l.margin_percent) || flt(frm.doc.margin_percent)) / 100)];
+		return [
+			cost,
+			cost * (1 + (l.own_margin ? flt(l.margin_percent) : flt(frm.doc.margin_percent)) / 100),
+		];
 	};
 	const cells = options.map((option) => {
 		let cost = 0;

@@ -94,8 +94,14 @@ class TestTravelQuote(QuoteTestCase):
 		)
 
 	def test_line_margin_beats_quote_margin(self):
-		quote = self.quote([{"service_type": "Other", "qty": 1, "unit_cost": 1000, "margin_percent": 20}])
+		quote = self.quote(
+			[
+				{"service_type": "Other", "qty": 1, "unit_cost": 1000, "own_margin": 1, "margin_percent": 20},
+				{"service_type": "Other", "qty": 1, "unit_cost": 500, "own_margin": 1, "margin_percent": 0},
+			]
+		)
 		self.assertEqual(quote.lines[0].sell_price, 1200)
+		self.assertEqual(quote.lines[1].sell_price, 500)
 
 	def test_three_options_side_by_side(self):
 		quote = self.quote(
@@ -124,6 +130,35 @@ class TestTravelQuote(QuoteTestCase):
 					}
 				]
 			)
+
+	def test_rate_looked_up_again_when_date_changes(self):
+		make_contract(self.hotel, "2027-04-01", "2027-06-30", [room(3000)])
+		quote = self.quote(self.family_lines())
+		self.assertEqual(quote.lines[0].unit_cost, 4500)
+		quote.lines[0].service_date = "2027-05-01"
+		quote.save()
+		self.assertEqual(quote.lines[0].unit_cost, 3000)
+
+	def test_blackout_message_said_once(self):
+		make_contract(
+			self.hotel,
+			"2027-04-01",
+			"2027-06-30",
+			[room(3000)],
+			[{"from_date": "2027-05-01", "to_date": "2027-05-02", "reason": "Festival"}],
+		)
+		with self.assertRaises(frappe.ValidationError) as caught:
+			self.quote(
+				[
+					{
+						"service_type": "Room",
+						"supplier": self.hotel,
+						"price_source": "Rate contract",
+						"service_date": "2027-05-01",
+					}
+				]
+			)
+		self.assertEqual(str(caught.exception).lower().count("ask the supplier"), 1)
 
 	def test_other_agencys_supplier_refused(self):
 		frappe.set_user("Administrator")

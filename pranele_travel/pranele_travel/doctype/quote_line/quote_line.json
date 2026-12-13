@@ -12,10 +12,12 @@
   "price_source",
   "supplier_offer",
   "rate_contract",
+  "rate_key",
   "column_break_price",
   "qty",
   "unit_cost",
   "cost",
+  "own_margin",
   "margin_percent",
   "sell_price"
  ],
@@ -85,6 +87,14 @@
    "depends_on": "eval:doc.price_source=='Rate contract'"
   },
   {
+   "fieldname": "rate_key",
+   "fieldtype": "Data",
+   "label": "Rate looked up for",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 0
+  },
+  {
    "fieldname": "column_break_price",
    "fieldtype": "Column Break"
   },
@@ -112,10 +122,17 @@
    "read_only": 1
   },
   {
+   "fieldname": "own_margin",
+   "fieldtype": "Check",
+   "label": "Own margin",
+   "description": "Tick to give this line its own margin (0% sells at cost)"
+  },
+  {
    "fieldname": "margin_percent",
    "fieldtype": "Percent",
    "label": "Margin %",
-   "description": "0 = use the quote's margin"
+   "description": "This line's margin, instead of the quote's",
+   "depends_on": "own_margin"
   },
   {
    "fieldname": "sell_price",
@@ -128,7 +145,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 15:00:00.000000",
+ "modified": "2026-12-13 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Quote Line",
