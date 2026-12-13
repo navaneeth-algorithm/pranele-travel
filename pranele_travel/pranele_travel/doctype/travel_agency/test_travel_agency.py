@@ -136,3 +136,19 @@ class TestTravelAgency(IntegrationTestCase):
 		lead.lead_owner = self.user_b
 		with self.assertRaises(frappe.ValidationError):
 			lead.save()
+
+	def test_person_with_no_agency_sees_nothing(self):
+		frappe.set_user(self.user_a)
+		lead_a = make_lead("Asha").name
+		frappe.set_user("Administrator")
+		loner = make_user("no.agency@example.com")
+
+		frappe.set_user(loner)
+		self.assertEqual(frappe.get_list("CRM Lead", pluck="name", limit=0), [])
+		self.assertEqual(frappe.get_list("Travel Agency", pluck="name", limit=0), [])
+		self.assertFalse(frappe.has_permission("CRM Lead", "read", lead_a))
+
+		from pranele_travel.agency import get_users
+
+		_, crm_users = get_users()
+		self.assertEqual({u.name for u in crm_users}, {loner})

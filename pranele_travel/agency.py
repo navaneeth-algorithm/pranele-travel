@@ -83,12 +83,34 @@ def get_users(include_all: bool = False):
 	from crm.api.session import get_users as crm_get_users
 
 	users, crm_users = crm_get_users(include_all=include_all)
+	if sees_all_agencies():
+		return users, crm_users
 	agency = get_user_agency()
 	if not agency:
-		return users, crm_users
+		me = frappe.session.user
+		return [u for u in users if u.name == me], [u for u in crm_users if u.name == me]
 
 	colleagues = get_agency_users(agency) | {frappe.session.user}
 	return (
 		[u for u in users if u.name in colleagues],
 		[u for u in crm_users if u.name in colleagues],
 	)
+
+
+def sees_all_agencies(user: str | None = None) -> bool:
+	"""Pranele admins (System Manager) see every agency. Everyone else must belong to one."""
+	user = user or frappe.session.user
+	return user == "Administrator" or "System Manager" in frappe.get_roles(user)
+
+
+def has_no_agency_access(user: str | None = None) -> bool:
+	return not sees_all_agencies(user) and not get_user_agency(user)
+
+
+def get_permission_query_conditions(user=None, doctype=None):
+	"""People who belong to no agency (and are not Pranele admins) see no agency records."""
+	return "1=0" if has_no_agency_access(user) else ""
+
+
+def has_permission(doc, ptype=None, user=None, debug=False):
+	return not has_no_agency_access(user)
