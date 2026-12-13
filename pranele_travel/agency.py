@@ -52,3 +52,43 @@ def agency_from_parent(doc) -> str | None:
 	if parent_doctype in AGENCY_DOCTYPES and parent_name:
 		return frappe.db.get_value(parent_doctype, parent_name, AGENCY_FIELD)
 	return None
+
+
+OWNER_FIELDS = {"CRM Lead": "lead_owner", "CRM Deal": "deal_owner"}
+
+
+def get_agency_users(agency: str) -> set[str]:
+	return set(
+		frappe.get_all("User Permission", filters={"allow": AGENCY, "for_value": agency}, pluck="user")
+	)
+
+
+def validate_owner_agency(doc, method=None):
+	"""validate: a lead or deal can only be given to someone in the same agency."""
+	owner = doc.get(OWNER_FIELDS.get(doc.doctype, ""))
+	if not owner or not doc.get(AGENCY_FIELD):
+		return
+	owner_agency = get_user_agency(owner)
+	if owner_agency and owner_agency != doc.get(AGENCY_FIELD):
+		frappe.throw(
+			frappe._("{0} works for agency {1}, not {2}").format(owner, owner_agency, doc.get(AGENCY_FIELD))
+		)
+
+
+@frappe.whitelist()
+def get_users(include_all: bool = False):
+	"""Frappe CRM's user list (owner and assign-to menus), limited to the person's own agency.
+
+	Replaces crm.api.session.get_users through override_whitelisted_methods."""
+	from crm.api.session import get_users as crm_get_users
+
+	users, crm_users = crm_get_users(include_all=include_all)
+	agency = get_user_agency()
+	if not agency:
+		return users, crm_users
+
+	colleagues = get_agency_users(agency) | {frappe.session.user}
+	return (
+		[u for u in users if u.name in colleagues],
+		[u for u in crm_users if u.name in colleagues],
+	)

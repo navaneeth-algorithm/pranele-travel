@@ -163,6 +163,11 @@ after_migrate = "pranele_travel.setup.install.after_migrate"
 
 # Stamp new records with their agency (see pranele_travel/agency.py)
 doc_events = {doctype: {"before_insert": "pranele_travel.agency.set_agency"} for doctype in AGENCY_DOCTYPES}
+for doctype in ("CRM Lead", "CRM Deal"):
+	doc_events[doctype]["validate"] = "pranele_travel.agency.validate_owner_agency"
+
+# Owner and assign-to menus in Frappe CRM only list people from the same agency
+override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.agency.get_users"}
 
 # doc_events = {
 # 	"*": {

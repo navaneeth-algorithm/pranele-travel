@@ -115,3 +115,24 @@ class TestTravelAgency(IntegrationTestCase):
 		agency.append("users", {"user": self.user_a})
 		with self.assertRaises(frappe.ValidationError):
 			agency.save()
+
+	def test_user_menus_list_only_colleagues(self):
+		from pranele_travel.agency import get_users
+
+		frappe.set_user(self.user_a)
+		users, crm_users = get_users()
+		names = {u.name for u in crm_users}
+		self.assertIn(self.user_a, names)
+		self.assertNotIn(self.user_b, names)
+		self.assertNotIn(self.user_b, {u.name for u in users})
+
+		frappe.set_user("Administrator")
+		_, crm_users = get_users()
+		self.assertTrue({self.user_a, self.user_b} <= {u.name for u in crm_users})
+
+	def test_lead_cannot_be_given_to_another_agency(self):
+		frappe.set_user(self.user_a)
+		lead = make_lead("Asha")
+		lead.lead_owner = self.user_b
+		with self.assertRaises(frappe.ValidationError):
+			lead.save()
