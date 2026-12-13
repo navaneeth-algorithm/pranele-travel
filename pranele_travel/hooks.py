@@ -164,7 +164,10 @@ after_migrate = "pranele_travel.setup.install.after_migrate"
 # Stamp new records with their agency (see pranele_travel/agency.py)
 doc_events = {doctype: {"before_insert": "pranele_travel.agency.set_agency"} for doctype in AGENCY_DOCTYPES}
 for doctype in ("CRM Lead", "CRM Deal"):
-	doc_events[doctype]["validate"] = "pranele_travel.agency.validate_owner_agency"
+	doc_events[doctype]["validate"] = [
+		"pranele_travel.agency.validate_owner_agency",
+		"pranele_travel.enquiry.validate_trip_details",
+	]
 doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 
 # People who belong to no agency see no agency records (Pranele admins see all)
