@@ -168,6 +168,7 @@ for doctype in ("CRM Lead", "CRM Deal"):
 		"pranele_travel.agency.validate_owner_agency",
 		"pranele_travel.enquiry.validate_trip_details",
 	]
+doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 
 # People who belong to no agency see no agency records (Pranele admins see all)
 permission_query_conditions = {
@@ -191,6 +192,8 @@ override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.age
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {"daily": ["pranele_travel.clients.send_id_expiry_reminders"]}
 
 # scheduler_events = {
 # 	"all": [
