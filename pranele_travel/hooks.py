@@ -1,3 +1,5 @@
+from pranele_travel.agency import AGENCY_DOCTYPES
+
 app_name = "pranele_travel"
 app_title = "Pranele Travel"
 app_publisher = "Navaneeth B"
@@ -159,10 +161,25 @@ after_migrate = "pranele_travel.setup.install.after_migrate"
 # ---------------
 # Hook on document methods and events
 
-doc_events = {
-	"CRM Lead": {"validate": "pranele_travel.enquiry.validate_trip_details"},
-	"CRM Deal": {"validate": "pranele_travel.enquiry.validate_trip_details"},
+# Stamp new records with their agency (see pranele_travel/agency.py)
+doc_events = {doctype: {"before_insert": "pranele_travel.agency.set_agency"} for doctype in AGENCY_DOCTYPES}
+for doctype in ("CRM Lead", "CRM Deal"):
+	doc_events[doctype]["validate"] = [
+		"pranele_travel.agency.validate_owner_agency",
+		"pranele_travel.enquiry.validate_trip_details",
+	]
+
+# People who belong to no agency see no agency records (Pranele admins see all)
+permission_query_conditions = {
+	doctype: "pranele_travel.agency.get_permission_query_conditions"
+	for doctype in (*AGENCY_DOCTYPES, "Travel Agency")
 }
+has_permission = {
+	doctype: "pranele_travel.agency.has_permission" for doctype in (*AGENCY_DOCTYPES, "Travel Agency")
+}
+
+# Owner and assign-to menus in Frappe CRM only list people from the same agency
+override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.agency.get_users"}
 
 # doc_events = {
 # 	"*": {
