@@ -145,7 +145,7 @@ class TestTravelAgency(IntegrationTestCase):
 
 		frappe.set_user(loner)
 		self.assertEqual(frappe.get_list("CRM Lead", pluck="name", limit=0), [])
-		self.assertEqual(frappe.get_list("Travel Agency", pluck="name", limit=0), [])
+		self.assertFalse(frappe.has_permission("Travel Agency", "read", self.agency_a))
 		self.assertFalse(frappe.has_permission("CRM Lead", "read", lead_a))
 
 		from pranele_travel.agency import get_users

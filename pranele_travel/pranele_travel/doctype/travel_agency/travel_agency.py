@@ -5,6 +5,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from pranele_travel.roles import set_agency_role
+
 AGENCY = "Travel Agency"
 
 
@@ -30,8 +32,21 @@ class TravelAgency(Document):
 
 	def on_update(self):
 		self.sync_user_permissions()
+		self.sync_roles()
+
+	def sync_roles(self):
+		"""Owner or Staff roles for everyone listed; agency roles taken from people removed."""
+		before = self.get_doc_before_save()
+		for row in self.users:
+			set_agency_role(row.user, row.role or "Staff")
+		listed = {row.user for row in self.users}
+		for row in before.users if before else []:
+			if row.user not in listed:
+				set_agency_role(row.user, None)
 
 	def on_trash(self):
+		for row in self.users:
+			set_agency_role(row.user, None)
 		for name in frappe.get_all(
 			"User Permission", filters={"allow": AGENCY, "for_value": self.name}, pluck="name"
 		):
