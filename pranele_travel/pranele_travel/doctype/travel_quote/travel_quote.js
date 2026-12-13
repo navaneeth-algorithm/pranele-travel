@@ -26,6 +26,7 @@ frappe.ui.form.on("Travel Quote", {
 			filters: { status: ["!=", "Not chosen"] },
 		}));
 		if (!frm.is_new()) add_version_buttons(frm);
+		add_send_buttons(frm);
 		if (!frm.is_new() && frm.doc.deal) {
 			frm.add_custom_button(__("Open trip request"), () =>
 				window.open("/crm/deals/" + encodeURIComponent(frm.doc.deal), "_blank"),
@@ -217,4 +218,33 @@ function copy_deal_details(frm, fields) {
 			}
 		},
 	});
+}
+
+function add_send_buttons(frm) {
+	if (frm.is_new() || frm.doc.status === "Replaced") return;
+	const send = (method) =>
+		frappe.call({
+			method: "pranele_travel.sending." + method,
+			args: { doctype: frm.doc.doctype, name: frm.doc.name },
+			freeze: method === "send_to_client",
+		});
+	frm.add_custom_button(
+		__("Email to client"),
+		() =>
+			send("send_to_client").then((r) => {
+				frappe.show_alert(
+					r.message === "Sent"
+						? { message: __("Emailed to the client"), indicator: "green" }
+						: { message: __("Sending failed. Check the email account."), indicator: "red" },
+					7,
+				);
+				frm.reload_doc();
+			}),
+		__("Send"),
+	);
+	frm.add_custom_button(
+		__("Open in WhatsApp"),
+		() => send("whatsapp_link").then((r) => window.open(r.message, "_blank")),
+		__("Send"),
+	);
 }
