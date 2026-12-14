@@ -14,6 +14,8 @@
   "rate_contract",
   "rate_key",
   "column_break_price",
+  "per_traveller",
+  "qty_per_traveller",
   "qty",
   "unit_cost",
   "cost",
@@ -99,13 +101,29 @@
    "fieldtype": "Column Break"
   },
   {
+   "fieldname": "per_traveller",
+   "fieldtype": "Check",
+   "label": "Per traveller",
+   "default": "0",
+   "description": "Quantity follows the quote's adults and children"
+  },
+  {
+   "fieldname": "qty_per_traveller",
+   "fieldtype": "Float",
+   "label": "Quantity per traveller",
+   "default": "1",
+   "depends_on": "per_traveller",
+   "mandatory_depends_on": "per_traveller"
+  },
+  {
    "fieldname": "qty",
    "fieldtype": "Float",
    "label": "Quantity",
    "default": "1",
    "in_list_view": 1,
    "columns": 1,
-   "description": "Nights, days, km or people"
+   "description": "Nights, days, km or people",
+   "read_only_depends_on": "per_traveller"
   },
   {
    "fieldname": "unit_cost",
@@ -145,7 +163,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 16:30:00.000000",
+ "modified": "2026-12-14 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Quote Line",

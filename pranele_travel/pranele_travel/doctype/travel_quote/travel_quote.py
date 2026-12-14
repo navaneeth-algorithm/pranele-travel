@@ -48,6 +48,7 @@ class TravelQuote(Document):
 			frappe.throw(_("'To' cannot be before 'From'"))
 		self.check_same_agency("CRM Deal", self.deal)
 		for line in self.lines:
+			self.count_travellers(line)
 			self.price_line(line)
 		self.set_totals()
 
@@ -71,6 +72,14 @@ class TravelQuote(Document):
 				_("{0} {1} belongs to another agency").format(_(label or doctype), name),
 				frappe.PermissionError,
 			)
+
+	def travellers(self):
+		return (self.adults or 0) + (self.children or 0) or 1
+
+	def count_travellers(self, line):
+		"""A per-traveller line follows the quote's head count, also after it changes."""
+		if line.per_traveller:
+			line.qty = flt(line.qty_per_traveller or 1) * self.travellers()
 
 	def price_line(self, line):
 		row = _("Line {0}").format(line.idx)
