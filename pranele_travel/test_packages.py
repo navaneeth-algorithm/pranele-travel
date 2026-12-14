@@ -74,6 +74,15 @@ class TestTourPackages(QuoteTestCase):
 		self.assertEqual(quote.standard_sell, 32000)
 		self.assertEqual(quote.standard_per_person, 8000)
 
+	def test_package_line_follows_head_count(self):
+		quote = self.quote([])
+		fill_quote(quote.name, self.package().name)
+		quote.reload()
+		quote.adults, quote.children = 3, 0
+		quote.save()
+		self.assertEqual(quote.lines[0].qty, 3)
+		self.assertEqual(quote.standard_sell, 24000)
+
 	def test_quote_from_supplier_rates(self):
 		package = self.package(
 			pricing="From supplier rates",

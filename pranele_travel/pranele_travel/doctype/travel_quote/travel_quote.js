@@ -32,12 +32,14 @@ frappe.ui.form.on("Travel Quote", {
 			);
 		}
 	},
-	adults: show_summary,
-	children: show_summary,
+	adults: count_travellers,
+	children: count_travellers,
 	margin_percent: show_summary,
 });
 
 frappe.ui.form.on("Quote Line", {
+	per_traveller: count_travellers,
+	qty_per_traveller: count_travellers,
 	supplier_offer(frm, cdt, cdn) {
 		const line = locals[cdt][cdn];
 		if (!line.supplier_offer) return;
@@ -93,6 +95,15 @@ function fill_contract_rate(frm, cdt, cdn) {
 				frappe.show_alert({ message: rate.message, indicator: "orange" }, 7);
 			}
 		});
+}
+
+// Per-traveller lines follow the head count, as the server does on save.
+function count_travellers(frm) {
+	const people = (frm.doc.adults || 0) + (frm.doc.children || 0) || 1;
+	(frm.doc.lines || [])
+		.filter((l) => l.per_traveller)
+		.forEach((l) => frappe.model.set_value(l.doctype, l.name, "qty", flt(l.qty_per_traveller || 1) * people));
+	show_summary(frm);
 }
 
 // The same sums the server makes on save, so the agent sees them while typing.

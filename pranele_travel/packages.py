@@ -56,7 +56,6 @@ def fill_quote(quote: str, package: str) -> dict:
 	"""
 	doc = get_target("Travel Quote", quote)
 	pkg = get_package(package, doc.agency)
-	people = (doc.adults or 0) + (doc.children or 0) or 1
 	doc.package = pkg.name
 	to_price = []
 	if pkg.pricing == "Fixed price":
@@ -67,7 +66,8 @@ def fill_quote(quote: str, package: str) -> dict:
 				"service_type": "Other",
 				"description": _("Package: {0}").format(pkg.package_name),
 				"price_source": "By hand",
-				"qty": people,
+				"per_traveller": 1,
+				"qty_per_traveller": 1,
 				"unit_cost": flt(pkg.price_per_person),
 				# the package price is what the client pays
 				"own_margin": 1,
@@ -83,7 +83,9 @@ def fill_quote(quote: str, package: str) -> dict:
 				"description": item.description,
 				"supplier": item.supplier,
 				"service_date": day,
-				"qty": flt(item.qty or 1) * (people if item.per_traveller else 1),
+				"qty": flt(item.qty or 1),
+				"per_traveller": item.per_traveller,
+				"qty_per_traveller": flt(item.qty or 1),
 				"price_source": "By hand",
 			}
 			rate = {"found": False}
