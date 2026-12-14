@@ -197,7 +197,10 @@ override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.age
 
 scheduler_events = {
 	"daily": ["pranele_travel.clients.send_id_expiry_reminders"],
-	"hourly": ["pranele_travel.price_requests.mark_no_reply"],
+	"hourly": [
+		"pranele_travel.price_requests.mark_no_reply",
+		"pranele_travel.sending.update_queued_statuses",
+	],
 }
 
 # scheduler_events = {
