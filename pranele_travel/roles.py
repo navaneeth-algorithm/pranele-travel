@@ -3,6 +3,7 @@
 They sit on top of Frappe CRM's own roles, which decide what the CRM screens allow:
 - Agency Owner also gets Sales Manager, so they see every enquiry and trip of their agency.
 - Agency Staff also gets Sales User, so they see the enquiries and trips they own or are given.
+- Both get Flow User, so they can chat with the Pranele Travel agent in Flow (Ctrl+I).
 
 Private fields (ID numbers, bank details) are placed at permission level 1 on their doctype;
 grant_private_fields() lets Agency Owner (and System Manager) read and edit that level,
@@ -14,13 +15,15 @@ import frappe
 AGENCY_OWNER = "Agency Owner"
 AGENCY_STAFF = "Agency Staff"
 PRIVATE_PERMLEVEL = 1
+# Frappe's role for chatting in Flow, its AI assistant
+FLOW_USER = "Flow User"
 
 ROLES_FOR = {
-	"Owner": (AGENCY_OWNER, "Sales Manager", "Sales User"),
-	"Staff": (AGENCY_STAFF, "Sales User"),
+	"Owner": (AGENCY_OWNER, "Sales Manager", "Sales User", FLOW_USER),
+	"Staff": (AGENCY_STAFF, "Sales User", FLOW_USER),
 }
 # Roles this app hands out; taken back when a person leaves or changes role.
-MANAGED_ROLES = {AGENCY_OWNER, AGENCY_STAFF, "Sales Manager"}
+MANAGED_ROLES = {AGENCY_OWNER, AGENCY_STAFF, "Sales Manager", FLOW_USER}
 
 
 def setup_roles():
@@ -34,11 +37,12 @@ def set_agency_role(user: str, agency_role: str | None):
 	if user == "Administrator":
 		return
 	doc = frappe.get_doc("User", user)
-	wanted = set(ROLES_FOR.get(agency_role, ()))
+	wanted = {role for role in ROLES_FOR.get(agency_role, ()) if frappe.db.exists("Role", role)}
 	have = {r.role for r in doc.roles}
 	remove = (MANAGED_ROLES & have) - wanted
 	if "System Manager" in have:
 		remove.discard("Sales Manager")
+		remove.discard(FLOW_USER)
 	add = wanted - have
 	if not (add or remove):
 		return
