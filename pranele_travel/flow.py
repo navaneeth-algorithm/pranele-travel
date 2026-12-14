@@ -116,17 +116,24 @@ def trip_request_summary(
 
 @tool
 def find_packages(
-	destination: Annotated[str | None, "Part of the destination, like Coorg"] = None, *, ctx: ToolContext
+	search: Annotated[
+		str | None, "Part of the package's name or destination, like Coorg; leave out to list them all"
+	] = None,
+	*,
+	ctx: ToolContext,
 ) -> list[dict]:
-	"""The agency's active ready-made tour packages, optionally for one destination."""
-	filters = {"active": 1}
-	if destination:
-		filters["destination"] = ("like", f"%{destination}%")
+	"""The agency's ready-made tour packages whose name or destination matches, active ones first.
+	A package with active 0 is switched off; mention it rather than use it."""
+	or_filters = None
+	if search:
+		like = ("like", f"%{search.strip()}%")
+		or_filters = {"package_name": like, "destination": like, "name": like}
 	return frappe.get_list(
 		"Tour Package",
-		filters=filters,
-		fields=["name", "package_name", "destination", "nights", "pricing", "price_per_person"],
-		order_by="package_name asc",
+		or_filters=or_filters,
+		fields=["name", "package_name", "destination", "active", "nights", "pricing", "price_per_person"],
+		order_by="active desc, package_name asc",
+		limit=50,
 	)
 
 

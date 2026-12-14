@@ -48,7 +48,13 @@ class TestFlowTravelAgent(QuoteTestCase):
 			price_per_person=5000,
 			days=[{"title": "Arrive"}, {"title": "Leave"}],
 		).insert()
-		self.assertEqual([p.name for p in self.call(flow.find_packages, destination="coorg")], [package.name])
+		# found by destination or by name, also when switched off
+		self.assertEqual([p.name for p in self.call(flow.find_packages, search="coorg")], [package.name])
+		self.assertEqual([p.name for p in self.call(flow.find_packages, search="Weekend")], [package.name])
+		self.assertEqual(self.call(flow.find_packages, search="Kerala"), [])
+		package.db_set("active", 0)
+		self.assertEqual([p.active for p in self.call(flow.find_packages)], [0])
+		package.db_set("active", 1)
 		result = self.call(flow.create_quote, deal=self.deal.name, package=package.name)
 		# 2 adults and 2 children at 5000 each
 		self.assertEqual(result["options"]["Standard"]["price"], 20000)
