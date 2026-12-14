@@ -80,7 +80,7 @@ def message_context(doc, client) -> dict:
 		"doc": doc,
 		"client_name": client.full_name,
 		"agency_name": agency_name or "",
-		"client_link": doc.get("client_link") or "",
+		"client_link": getattr(doc, "client_link", None) or "",
 	}
 
 

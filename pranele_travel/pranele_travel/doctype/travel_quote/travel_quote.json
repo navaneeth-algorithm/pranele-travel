@@ -110,7 +110,8 @@
    "label": "Client link",
    "read_only": 1,
    "no_copy": 1,
-   "description": "The client opens this to see the quote and accept it. It always shows the latest version."
+   "description": "The client opens this to see the quote and accept it. It always shows the latest version.",
+   "is_virtual": 1
   },
   {
    "fieldname": "client_token",
@@ -362,7 +363,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 18:00:00.000000",
+ "modified": "2026-12-14 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Travel Quote",

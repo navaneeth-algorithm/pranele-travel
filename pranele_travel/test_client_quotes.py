@@ -16,6 +16,8 @@ class TestClientQuotes(QuoteTestCase):
 	def test_link_shows_latest_and_earlier_versions(self):
 		v1 = self.quote(self.family_lines())
 		self.assertTrue(v1.client_link.endswith(f"/quote?token={v1.client_token}"))
+		# the desk form gets it too
+		self.assertEqual(frappe.get_doc("Travel Quote", v1.name).as_dict()["client_link"], v1.client_link)
 		v2 = frappe.get_doc("Travel Quote", new_version(v1.name))
 		self.assertEqual(v2.client_token, v1.client_token)
 		details = self.as_guest(public_quote_details, v1.client_token)

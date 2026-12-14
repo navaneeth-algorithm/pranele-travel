@@ -21,7 +21,16 @@ class TravelQuote(Document):
 		if not self.client_token:
 			# one private link for the client, shared by every version of this quote
 			self.client_token = frappe.generate_hash(length=32)
-		self.client_link = client_link(self.client_token)
+
+	@property
+	def client_link(self):
+		"""Built when shown or sent, so it uses the site's address at that moment."""
+		return client_link(self.client_token) if self.client_token else None
+
+	@client_link.setter
+	def client_link(self, value):
+		# an old stored value or a form's copy is ignored: the token decides the link
+		pass
 
 	def fill_from_deal(self):
 		"""Take the client, place, dates and party size from the trip request when left empty."""
