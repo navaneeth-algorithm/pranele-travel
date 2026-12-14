@@ -4,6 +4,8 @@
 frappe.ui.form.on("Trip", {
 	refresh(frm) {
 		if (frm.is_new()) return;
+		add_send_buttons(frm);
+		refresh_sent_status(frm);
 		frm.add_custom_button(__("Download itinerary PDF"), () => {
 			const args = new URLSearchParams({
 				doctype: "Trip",
@@ -30,6 +32,44 @@ function add_days(frm) {
 	}
 	frm.refresh_field("itinerary");
 	frm.dirty();
+}
+
+function add_send_buttons(frm) {
+	if (frm.is_new() || frm.doc.status === "Replaced") return;
+	const send = (method) =>
+		frappe.call({
+			method: "pranele_travel.sending." + method,
+			args: { doctype: frm.doc.doctype, name: frm.doc.name },
+			freeze: method === "send_to_client",
+		});
+	frm.add_custom_button(
+		__("Email to client"),
+		() =>
+			send("send_to_client").then((r) => {
+				frappe.show_alert(
+					r.message === "Queued"
+						? { message: __("Email queued for the client"), indicator: "blue" }
+						: { message: __("Sending failed. Check the email account."), indicator: "red" },
+					7,
+				);
+				frm.reload_doc();
+			}),
+		__("Send"),
+	);
+	frm.add_custom_button(
+		__("Open in WhatsApp"),
+		() => send("whatsapp_link").then((r) => window.open(r.message, "_blank")),
+		__("Send"),
+	);
+}
+
+function refresh_sent_status(frm) {
+	if (frm.is_new() || frm.doc.sent_status !== "Queued") return;
+	frappe
+		.xcall("pranele_travel.sending.refresh_sent_status", { doctype: frm.doc.doctype, name: frm.doc.name })
+		.then((status) => {
+			if (status && status !== "Queued") frm.reload_doc();
+		});
 }
 
 frappe.ui.form.on("Trip", {

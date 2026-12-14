@@ -141,9 +141,12 @@ class TravelQuote(Document):
 			self.set(f"{key}_per_person", flt(sell / people, 2) if people else 0)
 
 	def options_in_use(self) -> list[str]:
-		"""The options this quote offers: the ones its lines name, or just Standard."""
+		"""The options this quote offers: the ones its lines name, plus Standard when some
+		lines are in every option (the base trip without the extras of the other options)."""
 		named = {line.option for line in self.lines if line.option in OPTIONS}
-		return [o for o in OPTIONS if o in named] or ["Standard"]
+		if not named or any(line.option in ("All", None, "") for line in self.lines):
+			named.add("Standard")
+		return [o for o in OPTIONS if o in named]
 
 
 STATUS_CHANGES = {"Sent": ("Draft",), "Accepted": ("Draft", "Sent")}

@@ -11,6 +11,8 @@
   "title",
   "status",
   "valid_till",
+  "sent_status",
+  "sent_on",
   "version",
   "replaces",
   "replaced_by",
@@ -96,6 +98,23 @@
    "fieldname": "valid_till",
    "fieldtype": "Date",
    "label": "Valid till"
+  },
+  {
+   "fieldname": "sent_status",
+   "fieldtype": "Select",
+   "label": "Sent to client",
+   "options": "\nQueued\nSent\nFailed",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Last sent on",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "sent_status"
   },
   {
    "fieldname": "version",
@@ -353,5 +372,6 @@
    "report": 1,
    "role": "Agency Staff"
   }
- ]
+ ],
+ "default_print_format": "Pranele Quote"
 }
