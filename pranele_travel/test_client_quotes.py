@@ -82,3 +82,13 @@ class TestClientQuotes(QuoteTestCase):
 		frappe.form_dict.token = "x" * 32
 		self.assertIn("This link is not valid", get_response("quote").get_data(as_text=True))
 		frappe.set_user(self.staff)
+
+	def test_subtitle_without_place_or_dates(self):
+		from pranele_travel.client_quotes import render_quote
+
+		quote = self.quote(self.family_lines())
+		self.assertIn("Coorg · ", render_quote(quote))
+		quote.db_set({"destination": None, "travel_from": None, "travel_to": None})
+		html = render_quote(frappe.get_doc("Travel Quote", quote.name))
+		self.assertIn("2 adults, 2 children", html)
+		self.assertNotIn("· 2 adults", html)
