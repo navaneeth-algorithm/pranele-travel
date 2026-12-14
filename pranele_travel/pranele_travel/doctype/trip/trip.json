@@ -26,6 +26,10 @@
   "itinerary_section",
   "itinerary",
   "itinerary_intro",
+  "itinerary_status",
+  "itinerary_version",
+  "client_link",
+  "client_token",
   "notes_section",
   "notes"
  ],
@@ -171,6 +175,40 @@
    "description": "Shown at the top of the itinerary PDF"
   },
   {
+   "fieldname": "itinerary_status",
+   "fieldtype": "Select",
+   "label": "Itinerary",
+   "options": "\nWaiting for client\nApproved",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "itinerary_status"
+  },
+  {
+   "fieldname": "itinerary_version",
+   "fieldtype": "Int",
+   "label": "Itinerary version",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "itinerary_version"
+  },
+  {
+   "fieldname": "client_link",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "Client link",
+   "read_only": 1,
+   "is_virtual": 1,
+   "description": "The client opens this to see the itinerary, what changed, and approve it."
+  },
+  {
+   "fieldname": "client_token",
+   "fieldtype": "Data",
+   "label": "Client token",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "notes_section",
    "fieldtype": "Section Break",
    "label": "Notes"
@@ -182,8 +220,14 @@
   }
  ],
  "index_web_pages_for_search": 0,
- "links": [],
- "modified": "2026-12-14 16:00:00.000000",
+ "links": [
+  {
+   "link_doctype": "Itinerary Version",
+   "link_fieldname": "trip",
+   "group": "Itinerary"
+  }
+ ],
+ "modified": "2026-12-15 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Trip",

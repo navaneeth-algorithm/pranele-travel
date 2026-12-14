@@ -114,3 +114,26 @@ function pick_package(frm, note, apply) {
 	});
 	dialog.show();
 }
+
+frappe.ui.form.on("Trip", {
+	refresh(frm) {
+		if (frm.is_new()) return;
+		if (frm.doc.client_link) {
+			frm.add_custom_button(
+				__("Copy client link"),
+				() => frappe.utils.copy_to_clipboard(frm.doc.client_link),
+				__("Send"),
+			);
+		}
+		if (frm.doc.itinerary_version) {
+			frm.add_custom_button(__("Itinerary versions"), () =>
+				frappe.set_route("List", "Itinerary Version", { trip: frm.doc.name }),
+			);
+			const approved = frm.doc.itinerary_status === "Approved";
+			frm.dashboard.add_indicator(
+				__("Itinerary v{0}: {1}", [frm.doc.itinerary_version, __(frm.doc.itinerary_status)]),
+				approved ? "green" : "orange",
+			);
+		}
+	},
+});
