@@ -1,0 +1,90 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="client-quote" style="max-width: 760px; margin: 2rem auto;">
+	{% if not quote %}
+		<h3>{{ _("This link is not valid") }}</h3>
+		<p>{{ _("Please ask the travel agency for a new link.") }}</p>
+	{% else %}
+		{% set q = quote %}
+		{% if q.versions|length > 1 %}
+			<p class="text-muted small">
+				{{ _("Versions") }}:
+				{% for v in q.versions %}
+					{% if v.name == q.name %}<b>{{ v.version }}</b>{% else %}<a href="?token={{ token | urlencode }}{% if not v.is_latest %}&version={{ v.name | urlencode }}{% endif %}">{{ v.version }}</a>{% endif %}{% if v.is_latest %} ({{ _("latest") }}){% endif %}{% if not loop.last %} · {% endif %}
+				{% endfor %}
+			</p>
+		{% endif %}
+		{% if not q.is_latest %}
+			<div class="alert alert-warning">
+				{{ _("This is an earlier version.") }}
+				<a href="?token={{ token | urlencode }}">{{ _("See the latest version") }}</a>
+			</div>
+		{% endif %}
+
+		{{ q.html | safe }}
+
+		{% if q.is_latest %}
+			<div class="mt-4" id="accept-box">
+				{% if q.status == "Accepted" %}
+					<div class="alert alert-success">
+						{{ _("You accepted this quote{0}. Thank you! {1} will be in touch.").format(
+							(" (" ~ _(q.accepted_option) ~ ")") if q.accepted_option and q.options|length > 1 else "",
+							q.agency.agency_name or _("The travel agency")) }}
+					</div>
+				{% elif q.expired %}
+					<div class="alert alert-warning">{{ _("This quote has expired. Please ask the travel agency for a new one.") }}</div>
+				{% elif q.can_accept %}
+					<form id="accept-form">
+						{% if q.options|length > 1 %}
+							<p><b>{{ _("Choose your option") }}</b></p>
+							{% for o in q.options %}
+								<div class="form-check">
+									<input class="form-check-input" type="radio" name="option" id="option-{{ o }}" value="{{ o }}" required>
+									<label class="form-check-label" for="option-{{ o }}">{{ _(o) }}</label>
+								</div>
+							{% endfor %}
+						{% endif %}
+						<button type="submit" class="btn btn-primary mt-3">{{ _("Accept this quote") }}</button>
+						<p class="text-muted small mt-2">{{ _("No payment is taken now. The agency will confirm your booking.") }}</p>
+					</form>
+					<div id="accept-result" class="mt-3"></div>
+				{% endif %}
+				{% if q.agency.phone or q.agency.email %}
+					<p class="text-muted small mt-3">
+						{{ _("Questions? Contact {0}").format(q.agency.agency_name or "") }}:
+						{{ q.agency.phone or "" }}{% if q.agency.phone and q.agency.email %} · {% endif %}{{ q.agency.email or "" }}
+					</p>
+				{% endif %}
+			</div>
+		{% endif %}
+	{% endif %}
+</div>
+{% endblock %}
+
+{% block script %}
+{% if quote and quote.is_latest and quote.can_accept %}
+<script>
+	document.getElementById("accept-form").addEventListener("submit", function (e) {
+		e.preventDefault();
+		const form = e.target;
+		const button = form.querySelector("button");
+		const chosen = form.querySelector("input[name=option]:checked");
+		button.disabled = true;
+		frappe.call({
+			method: "pranele_travel.client_quotes.accept_quote",
+			type: "POST",
+			args: { token: {{ token | tojson }}, option: chosen ? chosen.value : null },
+			callback() {
+				form.style.display = "none";
+				document.getElementById("accept-result").innerHTML =
+					'<div class="alert alert-success">{{ _("Thank you! Your quote is accepted. The agency will be in touch.") }}</div>';
+			},
+			error() {
+				button.disabled = false;
+			},
+		});
+	});
+</script>
+{% endif %}
+{% endblock %}

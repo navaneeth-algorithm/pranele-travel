@@ -33,6 +33,7 @@ class TestSending(QuoteTestCase):
 		kwargs = sendmail.call_args.kwargs
 		self.assertEqual(kwargs["recipients"], ["munchi@example.com"])
 		self.assertIn("Your trip quote", kwargs["subject"])
+		self.assertIn(quote.client_link, kwargs["message"])
 		attachment = kwargs["attachments"][0]
 		self.assertTrue(attachment["fname"].endswith(".pdf"))
 		quote.reload()
@@ -87,6 +88,7 @@ class TestSending(QuoteTestCase):
 		quote = self.quote(self.family_lines(), client=self.make_client())
 		link = whatsapp_link("Travel Quote", quote.name)
 		self.assertTrue(link.startswith("https://wa.me/919845012345?text="))
+		self.assertIn(quote.client_token, link)
 
 	def test_quote_pdf_shows_prices_not_costs(self):
 		quote = self.quote(self.family_lines(), client=self.make_client())

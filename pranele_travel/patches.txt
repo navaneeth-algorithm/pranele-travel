@@ -5,4 +5,5 @@
 [post_model_sync]
 pranele_travel.patches.sync_agency_roles
 pranele_travel.setup.pipeline
+pranele_travel.patches.add_client_quote_links
 # Patches added in this section will be executed after doctypes are migrated

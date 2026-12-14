@@ -11,6 +11,10 @@
   "title",
   "status",
   "valid_till",
+  "client_link",
+  "client_token",
+  "accepted_option",
+  "accepted_on",
   "sent_status",
   "sent_on",
   "version",
@@ -98,6 +102,41 @@
    "fieldname": "valid_till",
    "fieldtype": "Date",
    "label": "Valid till"
+  },
+  {
+   "fieldname": "client_link",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "Client link",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The client opens this to see the quote and accept it. It always shows the latest version.",
+   "is_virtual": 1
+  },
+  {
+   "fieldname": "client_token",
+   "fieldtype": "Data",
+   "label": "Client token",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "accepted_option",
+   "fieldtype": "Select",
+   "label": "Accepted option",
+   "options": "\nBudget\nStandard\nPremium",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "accepted_option"
+  },
+  {
+   "fieldname": "accepted_on",
+   "fieldtype": "Datetime",
+   "label": "Accepted on",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "accepted_on"
   },
   {
    "fieldname": "sent_status",
@@ -324,7 +363,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 10:00:00.000000",
+ "modified": "2026-12-14 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Travel Quote",

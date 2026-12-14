@@ -76,7 +76,20 @@ def get_client(doc):
 
 def message_context(doc, client) -> dict:
 	agency_name = frappe.db.get_value("Travel Agency", doc.agency, "agency_name") if doc.agency else ""
-	return {"doc": doc, "client_name": client.full_name, "agency_name": agency_name or ""}
+	return {
+		"doc": doc,
+		"client_name": client.full_name,
+		"agency_name": agency_name or "",
+		"client_link": getattr(doc, "client_link", None) or "",
+	}
+
+
+def with_client_link(message: str, context: dict) -> str:
+	"""Add the link where the client can see and accept the quote, unless the template has it."""
+	link = context["client_link"]
+	if not link or link in message:
+		return message
+	return message + "\n\n" + _("See your quote and accept it online: {0}").format(link)
 
 
 @frappe.whitelist()
@@ -98,8 +111,8 @@ def send_to_client(doctype: str, name: str) -> str:
 		frappe.sendmail(
 			recipients=[client.email_id],
 			subject=frappe.render_template(template.subject, context),
-			message=frappe.render_template(
-				template.response or template.response_html or "", context
+			message=with_client_link(
+				frappe.render_template(template.response or template.response_html or "", context), context
 			).replace("\n", "<br>"),
 			attachments=[frappe.attach_print(doctype, name, print_format=settings["print_format"])],
 			reference_doctype=doctype,
@@ -181,6 +194,7 @@ def whatsapp_link(doctype: str, name: str) -> str:
 			doc.title or doc.destination or "",
 			frappe.format(doc.standard_sell, "Currency"),
 		)
+		text = with_client_link(text, context)
 	else:
 		text = _("Hello {0}, your itinerary for {1} from {2} is ready.").format(
 			client.full_name or "", doc.destination or "", context["agency_name"]
