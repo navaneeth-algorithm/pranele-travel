@@ -47,7 +47,8 @@ def create_trip_on_won(deal, method=None):
 		agency=deal.get("agency"),
 		client=(quote.client if quote else None) or client,
 		quote=quote.name if quote else None,
-		selling_price=(quote.standard_sell if quote else None) or deal.get("deal_value"),
+		selling_price=(quote.get(f"{(quote.accepted_option or 'Standard').lower()}_sell") if quote else None)
+		or deal.get("deal_value"),
 		destination=pick("destination"),
 		travel_from=pick("travel_from"),
 		travel_to=pick("travel_to"),

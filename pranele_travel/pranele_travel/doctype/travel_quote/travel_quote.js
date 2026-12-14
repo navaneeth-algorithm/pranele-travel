@@ -104,7 +104,9 @@ function count_travellers(frm) {
 	const people = (frm.doc.adults || 0) + (frm.doc.children || 0) || 1;
 	(frm.doc.lines || [])
 		.filter((l) => l.per_traveller)
-		.forEach((l) => frappe.model.set_value(l.doctype, l.name, "qty", flt(l.qty_per_traveller || 1) * people));
+		.forEach((l) =>
+			frappe.model.set_value(l.doctype, l.name, "qty", flt(l.qty_per_traveller || 1) * people),
+		);
 	show_summary(frm);
 }
 
@@ -312,5 +314,16 @@ frappe.ui.form.on("Travel Quote", {
 			});
 			dialog.show();
 		});
+	},
+});
+
+frappe.ui.form.on("Travel Quote", {
+	refresh(frm) {
+		if (frm.is_new() || !frm.doc.client_link) return;
+		frm.add_custom_button(
+			__("Copy client link"),
+			() => frappe.utils.copy_to_clipboard(frm.doc.client_link),
+			__("Send"),
+		);
 	},
 });
