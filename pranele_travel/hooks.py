@@ -171,6 +171,8 @@ for doctype in ("CRM Lead", "CRM Deal"):
 doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 doc_events["Supplier Offer"]["after_insert"] = "pranele_travel.price_requests.record_offer_on_request"
 doc_events["CRM Deal"]["on_update"] = "pranele_travel.trips.create_trip_on_won"
+# the travel agent appears in Flow as soon as the site gets its first model
+doc_events["Flow Model"] = {"on_update": "pranele_travel.flow.sync_on_first_model"}
 
 # People who belong to no agency see no agency records (Pranele admins see all)
 permission_query_conditions = {
@@ -311,3 +313,6 @@ scheduler_events = {
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
+
+# The Pranele Travel agent in Flow (the sidebar's Flow item, Ctrl+I)
+flow_agents = ["pranele_travel.flow.get_agents"]

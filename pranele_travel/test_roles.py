@@ -40,6 +40,9 @@ class TestAgencyRoles(IntegrationTestCase):
 		self.assertIn("Sales User", roles(self.staff))
 		self.assertNotIn("Sales Manager", roles(self.staff))
 		self.assertNotIn(AGENCY_OWNER, roles(self.staff))
+		# both can chat with the travel agent in Flow
+		self.assertIn("Flow User", roles(self.owner))
+		self.assertIn("Flow User", roles(self.staff))
 
 	def test_change_and_remove(self):
 		agency = frappe.get_doc("Travel Agency", self.agency.name)
@@ -50,7 +53,7 @@ class TestAgencyRoles(IntegrationTestCase):
 
 		agency.users = [agency.users[0]]
 		agency.save()
-		self.assertFalse({AGENCY_OWNER, AGENCY_STAFF, "Sales Manager"} & roles(self.staff))
+		self.assertFalse({AGENCY_OWNER, AGENCY_STAFF, "Sales Manager", "Flow User"} & roles(self.staff))
 
 	def test_owner_sees_all_agency_leads_staff_only_their_own(self):
 		frappe.set_user(self.owner)
