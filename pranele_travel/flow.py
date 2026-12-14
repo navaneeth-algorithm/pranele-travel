@@ -37,7 +37,9 @@ The agency's work, in order:
   the suppliers' Rate Contracts, or starts from a ready-made Tour Package.
 - A Travel Quote is built from lines (Budget / Standard / Premium options) with the agency's margin, and
   sent to the client by email or WhatsApp with a link where the client can accept it.
-- When the trip request is Won, a Trip is made with a day-by-day itinerary.
+- When the trip request is Won, a Trip is made with a day-by-day itinerary. The trip takes its place,
+  dates and party size from the agreed quote, not from the trip request: the request holds what the
+  client first asked for, and the quote what was agreed. Different dates there are normal, not an error.
 
 How to work:
 - When the person says "this", "here" or "this trip", call read_screen to see what they have open.
@@ -65,6 +67,11 @@ def quote_summary(quote) -> dict:
 		"version": quote.version,
 		"status": quote.status,
 		"valid_till": str(quote.valid_till or ""),
+		"destination": quote.destination,
+		"travel_from": str(quote.travel_from or ""),
+		"travel_to": str(quote.travel_to or ""),
+		"adults": quote.adults,
+		"children": quote.children,
 		"options": {
 			o: {
 				"price": quote.get(f"{o.lower()}_sell"),

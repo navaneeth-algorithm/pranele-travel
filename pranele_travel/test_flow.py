@@ -55,6 +55,7 @@ class TestFlowTravelAgent(QuoteTestCase):
 		summary = self.call(flow.trip_request_summary, deal=self.deal.name)
 		self.assertEqual(summary["destination"], "Coorg")
 		self.assertEqual([q["quote"] for q in summary["quotes"]], [result["quote"]])
+		self.assertEqual(summary["quotes"][0]["travel_from"], "2027-01-10")
 		message = self.call(flow.client_message, quote=result["quote"])
 		self.assertNotIn("cost", message["options"]["Standard"])
 
