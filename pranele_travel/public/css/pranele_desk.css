@@ -7,6 +7,21 @@
 	--control-bg-on-gray: #ffffff;
 }
 
+/* dark mode: the stock border (#242424) is darker than the grey fill, so it
+   cannot be seen. Use the page colour as the fill and a lighter border. */
+[data-theme="dark"] {
+	--control-bg: var(--fg-color, #171717);
+	--control-bg-on-gray: var(--fg-color, #171717);
+}
+
+[data-theme="dark"] .frappe-control .form-control,
+[data-theme="dark"] .frappe-control .ql-container,
+[data-theme="dark"] .awesomplete .input-with-feedback,
+[data-theme="dark"] .page-form .form-control,
+[data-theme="dark"] .modal .form-control {
+	border-color: var(--dark-border-color, #383838);
+}
+
 .frappe-control .form-control,
 .frappe-control .ql-container,
 .awesomplete .input-with-feedback,
