@@ -1,0 +1,31 @@
+/* Pranele desk look (Sri): outline text inputs, like the "outline" variant of
+   Frappe UI's TextInput (https://ui.frappe.io/docs/components/textinput),
+   instead of the grey filled boxes. Frappe CRM's own screens are not touched. */
+
+[data-theme="light"] {
+	--control-bg: #ffffff;
+	--control-bg-on-gray: #ffffff;
+}
+
+.frappe-control .form-control,
+.frappe-control .ql-container,
+.awesomplete .input-with-feedback,
+.page-form .form-control,
+.modal .form-control {
+	border: 1px solid var(--border-color, #e2e2e2);
+	box-shadow: none;
+}
+
+.frappe-control .form-control:focus,
+.awesomplete .input-with-feedback:focus,
+.page-form .form-control:focus,
+.modal .form-control:focus {
+	border-color: var(--gray-500, #7c7c7c);
+	box-shadow: 0 0 0 2px var(--gray-200, #ededed);
+}
+
+/* inputs inside table rows stay borderless, so rows read as one line */
+.grid-body .grid-static-col .form-control,
+.grid-body .grid-static-col .input-with-feedback {
+	border-color: transparent;
+}
