@@ -4,16 +4,24 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, getdate
+from frappe.utils import flt, get_url, getdate
 
 from pranele_travel.pranele_travel.doctype.rate_contract.rate_contract import find_rate
 
 OPTIONS = ("Budget", "Standard", "Premium")
 
 
+def client_link(token: str) -> str:
+	return get_url(f"/quote?token={token}")
+
+
 class TravelQuote(Document):
 	def before_insert(self):
 		self.fill_from_deal()
+		if not self.client_token:
+			# one private link for the client, shared by every version of this quote
+			self.client_token = frappe.generate_hash(length=32)
+		self.client_link = client_link(self.client_token)
 
 	def fill_from_deal(self):
 		"""Take the client, place, dates and party size from the trip request when left empty."""
@@ -163,6 +171,7 @@ def new_version(quote: str) -> str:
 	new.version = (old.version or 1) + 1
 	new.replaces = old.name
 	new.status = "Draft"
+	new.client_token = old.client_token
 	new.insert()
 	old.flags.replacing = True
 	old.db_set({"status": "Replaced", "replaced_by": new.name})
