@@ -218,3 +218,46 @@ function copy_deal_details(frm, fields) {
 		},
 	});
 }
+
+frappe.ui.form.on("Travel Quote", {
+	refresh(frm) {
+		if (frm.is_new() || frm.doc.status !== "Draft") return;
+		frm.add_custom_button(__("Add a package"), () => {
+			const dialog = new frappe.ui.Dialog({
+				title: __("Add a package"),
+				fields: [
+					{
+						fieldname: "package",
+						fieldtype: "Link",
+						options: "Tour Package",
+						label: __("Package"),
+						reqd: 1,
+						get_query: () => ({ filters: { active: 1 } }),
+					},
+				],
+				primary_action_label: __("Add to quote"),
+				primary_action({ package: package_name }) {
+					dialog.hide();
+					const go = () =>
+						frappe
+							.xcall("pranele_travel.packages.fill_quote", {
+								quote: frm.doc.name,
+								package: package_name,
+							})
+							.then((r) => {
+								frm.reload_doc();
+								if (r.to_price.length) {
+									frappe.msgprint(
+										__("No contract rate for: {0}. Type these prices by hand.", [
+											r.to_price.join(", "),
+										]),
+									);
+								}
+							});
+					frm.is_dirty() ? frm.save().then(go) : go();
+				},
+			});
+			dialog.show();
+		});
+	},
+});

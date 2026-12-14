@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "day_number",
+  "title",
+  "places",
+  "hotel",
+  "column_break_day",
+  "transfers",
+  "sightseeing",
+  "meals",
+  "notes",
+  "photo"
+ ],
+ "fields": [
+  {
+   "fieldname": "day_number",
+   "fieldtype": "Int",
+   "label": "Day",
+   "in_list_view": 1,
+   "read_only": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "e.g. Arrive in Madikeri"
+  },
+  {
+   "fieldname": "places",
+   "fieldtype": "Small Text",
+   "label": "Places",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "hotel",
+   "fieldtype": "Data",
+   "label": "Hotel",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "column_break_day",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transfers",
+   "fieldtype": "Small Text",
+   "label": "Transfers"
+  },
+  {
+   "fieldname": "sightseeing",
+   "fieldtype": "Small Text",
+   "label": "Sightseeing",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "meals",
+   "fieldtype": "Select",
+   "label": "Meals",
+   "options": "\nBreakfast\nBreakfast and dinner\nAll meals\nNone",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Package Day",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}

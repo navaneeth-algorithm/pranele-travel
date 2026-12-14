@@ -31,3 +31,46 @@ function add_days(frm) {
 	frm.refresh_field("itinerary");
 	frm.dirty();
 }
+
+frappe.ui.form.on("Trip", {
+	refresh(frm) {
+		if (frm.is_new()) return;
+		frm.add_custom_button(__("Start from a package"), () =>
+			pick_package(
+				frm,
+				__("The day plan below will be replaced by the package's days."),
+				(package_name) =>
+					frappe
+						.xcall("pranele_travel.packages.fill_trip", {
+							trip: frm.doc.name,
+							package: package_name,
+						})
+						.then(() => frm.reload_doc()),
+			),
+		);
+	},
+});
+
+function pick_package(frm, note, apply) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Pick a package"),
+		fields: [
+			{
+				fieldname: "package",
+				fieldtype: "Link",
+				options: "Tour Package",
+				label: __("Package"),
+				reqd: 1,
+				get_query: () => ({ filters: { active: 1 } }),
+			},
+			{ fieldtype: "HTML", options: `<p class="text-muted small">${note}</p>` },
+		],
+		primary_action_label: __("Use this package"),
+		primary_action({ package: package_name }) {
+			dialog.hide();
+			const go = () => apply(package_name);
+			frm.is_dirty() ? frm.save().then(go) : go();
+		},
+	});
+	dialog.show();
+}
