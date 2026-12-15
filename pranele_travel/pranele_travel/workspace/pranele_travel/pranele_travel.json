@@ -13,25 +13,25 @@
  "label": "Pranele Travel",
  "link_type": "DocType",
  "links": [],
- "modified": "2026-12-15 16:00:00.000000",
+ "modified": "2026-12-15 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Pranele Travel",
  "number_cards": [
   {
-   "label": "Pranele New Enquiries",
+   "label": "New enquiries",
    "number_card_name": "Pranele New Enquiries"
   },
   {
-   "label": "Pranele Trips Under Way Today",
+   "label": "Trips today",
    "number_card_name": "Pranele Trips Under Way Today"
   },
   {
-   "label": "Pranele Open Traveller Concerns",
+   "label": "Open concerns",
    "number_card_name": "Pranele Open Traveller Concerns"
   },
   {
-   "label": "Pranele Revenue",
+   "label": "Revenue",
    "number_card_name": "Pranele Revenue"
   }
  ],
