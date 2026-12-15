@@ -7,7 +7,7 @@ from pranele_travel.price_requests import setup_price_requests
 from pranele_travel.quotes import setup_quotes
 from pranele_travel.roles import setup_roles
 from pranele_travel.sending import setup_sending
-from pranele_travel.setup.branding import setup_branding
+from pranele_travel.setup.branding import brand_crm_desktop_icon, setup_branding
 from pranele_travel.setup.enquiry import setup_enquiry
 from pranele_travel.setup.pipeline import setup_pipeline
 from pranele_travel.trips import setup_trips
@@ -34,6 +34,7 @@ def setup():
 	setup_trips()
 	setup_sending()
 	setup_branding()
+	brand_crm_desktop_icon()
 	setup_enquiry()
 
 

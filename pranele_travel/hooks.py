@@ -35,7 +35,7 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/pranele_travel/css/pranele_desk.css"
+app_include_css = "pranele_desk.bundle.css"
 # app_include_js = "/assets/pranele_travel/js/pranele_travel.js"
 
 # include js, css files in header of web template
@@ -97,6 +97,12 @@ app_include_css = "/assets/pranele_travel/css/pranele_desk.css"
 # ------------
 
 # before_install = "pranele_travel.install.before_install"
+# the enquiry Source list starts with WhatsApp, then Phone
+standard_queries = {"CRM Lead Source": "pranele_travel.setup.enquiry.lead_source_query"}
+
+# the Pranele name on the few Frappe CRM words that can't be translated
+after_request = ["pranele_travel.branding_web.add_crm_branding"]
+
 after_install = "pranele_travel.setup.install.after_install"
 after_migrate = "pranele_travel.setup.install.after_migrate"
 
