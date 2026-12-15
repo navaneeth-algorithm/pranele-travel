@@ -1,0 +1,131 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="agency-signup" style="max-width: 640px; margin: 2rem auto;">
+	<h3>{{ _("Join Pranele Travel") }}</h3>
+	<p class="text-muted">{{ _("For travel agents and tour operators. We check your documents and email you when your account is ready. Taxi operators join as suppliers of an agency instead.") }}</p>
+	<form id="signup-form" onsubmit="return false" enctype="multipart/form-data">
+		<h5 class="mt-4">{{ _("Your business") }}</h5>
+		<div class="form-group">
+			<label for="agency_name">{{ _("Agency name") }} *</label>
+			<input id="agency_name" name="agency_name" class="form-control" required maxlength="140">
+		</div>
+		<div class="form-group">
+			<label for="business_type">{{ _("You are a") }}</label>
+			<select id="business_type" name="business_type" class="form-control">
+				<option value="Travel agent">{{ _("Travel agent") }}</option>
+				<option value="Tour operator">{{ _("Tour operator") }}</option>
+			</select>
+		</div>
+		<div class="row">
+			<div class="col-sm-6 form-group"><label for="city">{{ _("City") }}</label><input id="city" name="city" class="form-control" maxlength="140"></div>
+			<div class="col-sm-6 form-group"><label for="state">{{ _("State") }}</label><input id="state" name="state" class="form-control" maxlength="140"></div>
+		</div>
+
+		<h5 class="mt-4">{{ _("Owner") }}</h5>
+		<div class="form-group">
+			<label for="owner_name">{{ _("Full name") }} *</label>
+			<input id="owner_name" name="owner_name" class="form-control" required maxlength="140">
+		</div>
+		<div class="row">
+			<div class="col-sm-6 form-group"><label for="email">{{ _("Email") }} *</label><input id="email" name="email" type="email" class="form-control" required></div>
+			<div class="col-sm-6 form-group"><label for="phone">{{ _("Phone") }} *</label><input id="phone" name="phone" type="tel" class="form-control" required maxlength="20"></div>
+		</div>
+
+		<h5 class="mt-4">{{ _("KYC documents") }}</h5>
+		<p class="text-muted small">{{ _("PDF, JPG or PNG, up to 5 MB each. Documents marked * are needed before we can approve you.") }}</p>
+		<div class="row">
+			<div class="col-sm-6 form-group"><label for="pan_number">{{ _("PAN number") }}</label><input id="pan_number" name="pan_number" class="form-control" maxlength="10"></div>
+			<div class="col-sm-6 form-group"><label for="gst_number">{{ _("GST number") }}</label><input id="gst_number" name="gst_number" class="form-control" maxlength="15"></div>
+		</div>
+		{% for d in documents %}
+		<div class="form-group">
+			<label for="{{ d.field }}">{{ d.label }}{% if d.needed %} *{% endif %}</label>
+			<input id="{{ d.field }}" name="{{ d.field }}" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" data-label="{{ d.label }}" data-needed="{{ 1 if d.needed else 0 }}">
+		</div>
+		{% endfor %}
+
+		<div id="missing-warning" class="alert alert-warning" style="display: none"></div>
+		<button type="submit" class="btn btn-primary">{{ _("Send application") }}</button>
+	</form>
+	<div id="signup-result" class="mt-3"></div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+	(function () {
+		const form = document.getElementById("signup-form");
+		const warning = document.getElementById("missing-warning");
+		const button = form.querySelector("button");
+		const text = {
+			missing: {{ _("These documents are missing: {0}.") | tojson }},
+			needed: {{ _("We need the ones marked * before we can approve you. You can still send now and email them later.") | tojson }},
+			sendAnyway: {{ _("Send without them") | tojson }},
+			send: {{ _("Send application") | tojson }},
+			thanks: {{ _("Thank you. Your application has been sent. We will email you once it is checked.") | tojson }},
+			stillMissing: {{ _("Still missing: {0}.") | tojson }},
+			failed: {{ _("Something went wrong. Please check the form and try again.") | tojson }},
+		};
+
+		function missing() {
+			return Array.from(form.querySelectorAll('input[type="file"]')).filter((i) => !i.files.length);
+		}
+		function showWarning(list) {
+			if (!list.length) {
+				warning.style.display = "none";
+				button.textContent = text.send;
+				return;
+			}
+			warning.textContent =
+				text.missing.replace("{0}", list.map((i) => i.dataset.label).join(", ")) +
+				(list.some((i) => i.dataset.needed === "1") ? " " + text.needed : "");
+			warning.style.display = "block";
+			button.textContent = text.sendAnyway;
+		}
+		form.querySelectorAll('input[type="file"]').forEach((i) => i.addEventListener("change", () => showWarning(missing())));
+
+		let warned = false;
+		form.addEventListener("submit", function () {
+			if (!form.reportValidity()) return;
+			const list = missing();
+			if (list.length && !warned) {
+				// first press shows what is missing; the second sends anyway
+				showWarning(list);
+				warned = true;
+				return;
+			}
+			button.disabled = true;
+			fetch("/api/method/pranele_travel.agency_signup.apply", {
+				method: "POST",
+				headers: { "X-Frappe-CSRF-Token": frappe.csrf_token, Accept: "application/json" },
+				body: new FormData(form),
+			})
+				.then((r) => r.json().then((data) => ({ ok: r.ok, data })))
+				.then(({ ok, data }) => {
+					if (!ok) {
+						let message = text.failed;
+						try {
+							message = JSON.parse(JSON.parse(data._server_messages)[0]).message || message;
+						} catch (e) {}
+						frappe.msgprint(message);
+						button.disabled = false;
+						return;
+					}
+					form.style.display = "none";
+					const box = document.createElement("div");
+					box.className = "alert alert-success";
+					box.textContent = text.thanks;
+					if (data.message.missing.length) {
+						box.textContent += " " + text.stillMissing.replace("{0}", data.message.missing.join(", "));
+					}
+					document.getElementById("signup-result").appendChild(box);
+				})
+				.catch(() => {
+					frappe.msgprint(text.failed);
+					button.disabled = false;
+				});
+		});
+	})();
+</script>
+{% endblock %}
