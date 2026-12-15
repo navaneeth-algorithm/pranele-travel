@@ -47,6 +47,7 @@
 
 /* The CRM tile on the /desk apps screen: Pranele's logo in place of Frappe CRM's
    (its name comes from the translation "CRM" -> "Pranele CRM"). */
-img[src="/assets/crm/images/logo.svg"] {
+img[src^="/assets/crm/images/logo"],
+.desktop-icon img.app-icon[src^="/assets/crm/"] {
 	content: url("/assets/pranele_travel/logo.svg");
 }

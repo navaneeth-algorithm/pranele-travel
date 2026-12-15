@@ -26,6 +26,7 @@ def setup_enquiry():
 	for dt in ENQUIRY_DOCTYPES:
 		for layout_type in ("Quick Entry", "Side Panel", "Data Fields"):
 			add_trip_section(dt, layout_type)
+	add_source_to_quick_entry()
 
 
 def keep_source_order():
@@ -118,6 +119,27 @@ def trip_section(layout_type):
 			{"name": "column_trip_2", "fields": ["adults", "children", "budget"]},
 		]
 	return {"label": "Trip details", "name": SECTION_NAME, "opened": True, "columns": columns}
+
+
+def add_source_to_quick_entry():
+	"""Create Enquiry asks where the enquiry came from, next to the email at the top.
+	Frappe CRM's own Create Lead form has no Source field."""
+	name = "CRM Lead-Quick Entry"
+	if not frappe.db.exists("CRM Fields Layout", name):
+		return
+	doc = frappe.get_doc("CRM Fields Layout", name)
+	layout = json.loads(doc.layout or "[]")
+	if '"source"' in (doc.layout or "") or not layout:
+		return
+	section = layout[0]["sections"][0] if "sections" in layout[0] else layout[0]
+	columns = section.get("columns") or []
+	if not columns:
+		return
+	fields = columns[0].setdefault("fields", [])
+	position = fields.index("email") + 1 if "email" in fields else len(fields)
+	fields.insert(position, "source")
+	doc.layout = json.dumps(layout)
+	doc.save(ignore_permissions=True)
 
 
 def add_trip_section(doctype, layout_type):

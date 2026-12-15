@@ -88,3 +88,37 @@ class TestPraneleBrandingOnCRM(IntegrationTestCase):
 		self.assertEqual(results[2:], sorted(results[2:]))
 		# typing still filters
 		self.assertEqual([r["value"] for r in search_link("CRM Lead Source", "pho")], ["Phone"])
+
+	def test_crm_tile_logo_and_source_on_create_enquiry(self):
+		import json
+
+		from pranele_travel.setup.branding import brand_crm_desktop_icon
+		from pranele_travel.setup.enquiry import add_source_to_quick_entry
+
+		if frappe.db.exists("Desktop Icon", {"app": "crm", "icon_type": "App"}):
+			frappe.db.set_value(
+				"Desktop Icon", {"app": "crm", "icon_type": "App"}, "logo_url", "/assets/crm/images/logo.svg"
+			)
+		else:
+			frappe.get_doc(
+				doctype="Desktop Icon",
+				label="CRM Tile Test",
+				icon_type="App",
+				app="crm",
+				link_type="External",
+				link="/crm",
+				logo_url="/assets/crm/images/logo.svg",
+			).insert(ignore_permissions=True)
+		brand_crm_desktop_icon()
+		self.assertEqual(
+			frappe.db.get_value("Desktop Icon", {"app": "crm", "icon_type": "App"}, "logo_url"), BRAND_LOGO
+		)
+
+		add_source_to_quick_entry()
+		add_source_to_quick_entry()  # only once
+		layout = frappe.db.get_value("CRM Fields Layout", "CRM Lead-Quick Entry", "layout")
+		first = json.loads(layout)[0]
+		first = first["sections"][0] if "sections" in first else first
+		fields = first["columns"][0]["fields"]
+		self.assertIn("source", fields)
+		self.assertEqual(layout.count('"source"'), 1)
