@@ -105,3 +105,13 @@ class TestDashboard(QuoteTestCase):
 	def test_agency_members_land_on_the_dashboard(self):
 		self.assertEqual(frappe.db.get_value("User", self.staff, "default_app"), "pranele_travel")
 		self.assertEqual(frappe.db.get_value("User", self.owner, "default_app"), "pranele_travel")
+
+	def test_home_page_shows_every_number(self):
+		# the page finds each number by its label, so every block must name a label
+		workspace = frappe.get_doc("Workspace", "Pranele Travel")
+		labels = {row.label for row in workspace.number_cards}
+		blocks = [
+			b["data"]["number_card_name"] for b in json.loads(workspace.content) if b["type"] == "number_card"
+		]
+		self.assertEqual(sorted(blocks), sorted(labels))
+		self.assertEqual({row.number_card_name for row in workspace.number_cards}, set(CARDS.values()))
