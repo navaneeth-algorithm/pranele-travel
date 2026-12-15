@@ -203,6 +203,14 @@ def public_itinerary(token: str) -> dict | None:
 		"days": json.loads(current.days_json) if current else [],
 		"changes": [line for v in since for line in (v.changes or "").splitlines()],
 		"can_approve": bool(current and current.status == "Waiting for client"),
+		"team": {
+			str(row.day_date or ""): [
+				f"{_(r.role)}: {trip.assignment_text(r)}"
+				for r in trip.assignments
+				if str(r.day_date or "") == str(row.day_date or "")
+			]
+			for row in trip.assignments
+		},
 	}
 
 

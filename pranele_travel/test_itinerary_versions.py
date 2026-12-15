@@ -104,3 +104,62 @@ class TestItineraryVersions(QuoteTestCase):
 		self.assertFalse(frappe.has_permission("Itinerary Version", "read", version))
 		frappe.set_user(self.owner)
 		self.assertTrue(frappe.has_permission("Itinerary Version", "read", version))
+
+
+class TestTripAssignments(QuoteTestCase):
+	def make_trip(self, assignments):
+		frappe.set_user("Administrator")
+		return frappe.get_doc(
+			doctype="Trip",
+			deal=self.deal.name,
+			agency=self.agency,
+			destination="Coorg",
+			travel_from="2027-01-10",
+			travel_to="2027-01-12",
+			itinerary=[
+				{"day_date": "2027-01-10", "title": "Arrive"},
+				{"day_date": "2027-01-11", "title": "Abbey Falls"},
+			],
+			assignments=assignments,
+		).insert(ignore_permissions=True)
+
+	def test_driver_on_day_two_shows_in_the_plan(self):
+		trip = self.make_trip(
+			[
+				{
+					"day_date": "2027-01-11",
+					"role": "Driver",
+					"supplier": self.taxi,
+					"person_name": "Ravi",
+					"phone": "+91 98450 11111",
+					"vehicle_type": "Innova",
+					"vehicle_number": "ka 12 ab 1234",
+				},
+				{"role": "Guide", "person_name": "Meena", "phone": "+91 98450 22222"},
+			]
+		)
+		self.assertEqual(trip.assignments[0].vehicle_number, "KA 12 AB 1234")
+		self.assertEqual([r.person_name for r in trip.assignments_on("2027-01-11")], ["Ravi"])
+		html = frappe.get_print("Trip", trip.name, "Pranele Itinerary", no_letterhead=1)
+		self.assertIn("Ravi, +91 98450 11111, Innova KA 12 AB 1234", html)
+		self.assertIn("Your team for the whole trip", html)
+		self.assertIn("Meena", html)
+		frappe.set_user("Guest")
+		details = public_itinerary(trip.client_token)
+		frappe.set_user("Administrator")
+		self.assertEqual(
+			details["team"]["2027-01-11"], ["Driver: Ravi, +91 98450 11111, Innova KA 12 AB 1234"]
+		)
+
+	def test_day_outside_trip_and_other_agency_supplier(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.make_trip([{"day_date": "2027-02-01", "role": "Driver", "person_name": "Ravi"}])
+		other = make_user("staff.ta2@example.com")
+		other_agency = make_agency("Assign Agency 2", make_user("owner.ta2@example.com"), other).name
+		frappe.set_user(other)
+		from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier import make_supplier
+
+		cab = make_supplier("Other Cabs", "Taxi", "Madikeri").name
+		self.assertEqual(frappe.db.get_value("Travel Supplier", cab, "agency"), other_agency)
+		with self.assertRaises(frappe.PermissionError):
+			self.make_trip([{"role": "Driver", "person_name": "Ravi", "supplier": cab}])

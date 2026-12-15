@@ -30,6 +30,8 @@
   "itinerary_version",
   "client_link",
   "client_token",
+  "assignments_section",
+  "assignments",
   "notes_section",
   "notes"
  ],
@@ -209,6 +211,17 @@
    "no_copy": 1
   },
   {
+   "fieldname": "assignments_section",
+   "fieldtype": "Section Break",
+   "label": "Drivers, vehicles and guides"
+  },
+  {
+   "fieldname": "assignments",
+   "fieldtype": "Table",
+   "options": "Trip Assignment",
+   "label": "Who is assigned"
+  },
+  {
    "fieldname": "notes_section",
    "fieldtype": "Section Break",
    "label": "Notes"
@@ -227,7 +240,7 @@
    "group": "Itinerary"
   }
  ],
- "modified": "2026-12-15 09:00:00.000000",
+ "modified": "2026-12-15 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Trip",
