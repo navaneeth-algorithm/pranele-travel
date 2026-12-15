@@ -84,6 +84,8 @@ class TestAgencySignup(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		with patch("frappe.core.doctype.user.user.User.send_welcome_mail_to_user"):
 			agency = approve(result["name"])
+		# no "new user has no roles" warning for the admin
+		self.assertFalse([m for m in frappe.local.message_log if "has no roles" in str(m)])
 		owner = "kaveri@westernghats.example.com"
 		self.assertEqual(agency, "Western Ghats Tours")
 		self.assertEqual(frappe.db.get_value("Travel Agency", agency, "status"), "Active")

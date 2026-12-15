@@ -129,6 +129,9 @@ def approve(application: str) -> str:
 	if needed:
 		frappe.throw(_("These documents are needed before approval: {0}").format(", ".join(needed)))
 	check_not_taken(doc.agency_name, doc.email, doc.name)
+	from pranele_travel.roles import APP_NAME, ROLES_FOR
+
+	# made with the Owner roles at once, so Frappe doesn't warn that the new user has no roles
 	user = frappe.get_doc(
 		{
 			"doctype": "User",
@@ -136,6 +139,8 @@ def approve(application: str) -> str:
 			"first_name": doc.owner_name,
 			"mobile_no": doc.phone,
 			"send_welcome_email": 1,
+			"default_app": APP_NAME,
+			"roles": [{"role": role} for role in ROLES_FOR["Owner"] if frappe.db.exists("Role", role)],
 		}
 	).insert(ignore_permissions=True)
 	agency = frappe.get_doc(
