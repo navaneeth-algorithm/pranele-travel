@@ -6,7 +6,11 @@
  "issingle": 1,
  "field_order": [
   "id_expiry_warning_days",
-  "booking_reply_hours"
+  "booking_reply_hours",
+  "trip_updates_section",
+  "send_trip_updates",
+  "start_pack_days_before",
+  "daily_plan_hour"
  ],
  "fields": [
   {
@@ -24,11 +28,40 @@
    "fieldtype": "Int",
    "label": "Supplier reply time for bookings (hours)",
    "non_negative": 1
+  },
+  {
+   "fieldname": "trip_updates_section",
+   "fieldtype": "Section Break",
+   "label": "Trip updates for travellers"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_trip_updates",
+   "fieldtype": "Check",
+   "label": "Send trip updates",
+   "description": "Send the trip-start pack, each morning's plan and changes during the trip to clients who agreed to messages."
+  },
+  {
+   "default": "1",
+   "fieldname": "start_pack_days_before",
+   "fieldtype": "Int",
+   "label": "Send the trip-start pack (days before)",
+   "non_negative": 1,
+   "depends_on": "send_trip_updates"
+  },
+  {
+   "default": "7",
+   "fieldname": "daily_plan_hour",
+   "fieldtype": "Int",
+   "label": "Send each day's plan at (hour, 0-23)",
+   "non_negative": 1,
+   "depends_on": "send_trip_updates",
+   "description": "7 means 7 am, in the site's time zone."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 12:00:00.000000",
+ "modified": "2026-12-15 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Travel CRM Settings",

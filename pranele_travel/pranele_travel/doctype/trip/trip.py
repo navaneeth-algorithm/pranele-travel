@@ -22,8 +22,10 @@ class Trip(Document):
 
 	def on_update(self):
 		from pranele_travel.itineraries import record_version
+		from pranele_travel.trip_updates import tell_about_changes
 
 		record_version(self)
+		tell_about_changes(self)
 
 	def validate(self):
 		if not self.client_token:
