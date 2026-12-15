@@ -8,4 +8,5 @@ pranele_travel.setup.pipeline
 pranele_travel.patches.add_client_quote_links
 pranele_travel.patches.give_agency_users_flow
 pranele_travel.patches.add_trip_client_links
+pranele_travel.patches.open_dashboard_first
 # Patches added in this section will be executed after doctypes are migrated

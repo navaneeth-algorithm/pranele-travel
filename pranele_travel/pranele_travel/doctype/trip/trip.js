@@ -282,3 +282,13 @@ frappe.ui.form.on("Trip", {
 		);
 	},
 });
+
+// Traveller concerns: note one from the trip page
+frappe.ui.form.on("Trip", {
+	refresh(frm) {
+		if (frm.is_new()) return;
+		frm.add_custom_button(__("Add a traveller concern"), () =>
+			frappe.new_doc("Trip Issue", { trip: frm.doc.name }),
+		);
+	},
+});
