@@ -178,3 +178,5 @@ leads,enquiries
 {0} leads are ready to import. Here are the first few rows.,{0} enquiries are ready to import. Here are the first few rows.
 "{0} leads imported, {1} rows failed.","{0} enquiries imported, {1} rows failed."
 {0} leads imported.,{0} enquiries imported.
+CRM,Pranele CRM
+You do not have permission to access Frappe CRM,You do not have permission to access Pranele

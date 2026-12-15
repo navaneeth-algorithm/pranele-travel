@@ -43,3 +43,48 @@ class TestTravelWording(IntegrationTestCase):
 		frappe.db.set_single_value("FCRM Settings", "brand_name", "Coorg Holidays")
 		setup_branding()
 		self.assertEqual(frappe.db.get_single_value("FCRM Settings", "brand_name"), "Coorg Holidays")
+
+
+class TestPraneleBrandingOnCRM(IntegrationTestCase):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_crm_tile_is_named_pranele(self):
+		from frappe.apps import get_apps
+
+		frappe.clear_cache()
+		frappe.local.lang = "en"
+		self.assertEqual(get_all_translations("en").get("CRM"), "Pranele CRM")
+		titles = {app["name"]: app["title"] for app in get_apps()}
+		self.assertEqual(titles.get("crm"), "Pranele CRM")
+
+	def test_script_added_to_the_crm_page_only(self):
+		from werkzeug.wrappers import Response
+
+		from pranele_travel.branding_web import SCRIPT, add_crm_branding
+
+		page = "<html><head><title>CRM</title></head><body></body></html>"
+		for path, expected in (("/crm", True), ("/crm/leads/view/list", True), ("/desk", False)):
+			response = Response(page, mimetype="text/html")
+			add_crm_branding(response=response, request=frappe._dict(path=path))
+			self.assertEqual(SCRIPT in response.get_data(as_text=True), expected, path)
+		# only once, and never into JSON
+		response = Response(page, mimetype="text/html")
+		for _i in range(2):
+			add_crm_branding(response=response, request=frappe._dict(path="/crm"))
+		self.assertEqual(response.get_data(as_text=True).count(SCRIPT), 1)
+		response = Response('{"a": "</head>"}', mimetype="application/json")
+		add_crm_branding(response=response, request=frappe._dict(path="/crm/x"))
+		self.assertNotIn(SCRIPT, response.get_data(as_text=True))
+
+	def test_whatsapp_then_phone_open_the_source_list(self):
+		from frappe.desk.search import search_link
+
+		from pranele_travel.setup.enquiry import setup_enquiry
+
+		setup_enquiry()
+		results = [r["value"] for r in search_link("CRM Lead Source", "")]
+		self.assertEqual(results[:2], ["WhatsApp", "Phone"])
+		self.assertEqual(results[2:], sorted(results[2:]))
+		# typing still filters
+		self.assertEqual([r["value"] for r in search_link("CRM Lead Source", "pho")], ["Phone"])

@@ -44,3 +44,9 @@
 .grid-body .grid-static-col .input-with-feedback {
 	border-color: transparent;
 }
+
+/* The CRM tile on the /desk apps screen: Pranele's logo in place of Frappe CRM's
+   (its name comes from the translation "CRM" -> "Pranele CRM"). */
+img[src="/assets/crm/images/logo.svg"] {
+	content: url("/assets/pranele_travel/logo.svg");
+}
