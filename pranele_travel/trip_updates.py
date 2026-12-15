@@ -129,8 +129,9 @@ def send_whatsapp(number: str, text: str) -> bool:
 	return False
 
 
-def deliver(trip, client, kind: str, subject: str, message: str, for_date=None, attach_pdf=False) -> str:
-	"""Send by WhatsApp when it's set up, otherwise by email, and keep a Traveller Message."""
+def deliver(trip, client, kind: str, subject: str, message: str, for_date=None, attach_pdf=False):
+	"""Send by WhatsApp when it's set up, otherwise by email, and keep a Traveller Message.
+	Returns that Traveller Message."""
 	number = "".join(ch for ch in (client.mobile_no or client.phone or "") if ch.isdigit())
 	channel, recipient, status = "Email", client.email_id, "Failed"
 	if number and send_whatsapp(number, message):
@@ -152,7 +153,7 @@ def deliver(trip, client, kind: str, subject: str, message: str, for_date=None, 
 			if frappe.local.message_log:
 				frappe.local.message_log.pop()
 			frappe.log_error(title=_("Could not send the {0} for {1}").format(kind, trip.name))
-	frappe.get_doc(
+	return frappe.get_doc(
 		{
 			"doctype": "Traveller Message",
 			"trip": trip.name,
@@ -167,7 +168,6 @@ def deliver(trip, client, kind: str, subject: str, message: str, for_date=None, 
 			"message": message,
 		}
 	).insert(ignore_permissions=True)
-	return status
 
 
 def already_sent(trip: str, kind: str, for_date) -> bool:
@@ -179,7 +179,7 @@ def already_sent(trip: str, kind: str, for_date) -> bool:
 	)
 
 
-def send_start_pack(trip, force=False) -> str | None:
+def send_start_pack(trip, force=False):
 	client = client_for(trip)
 	if not client or (not force and already_sent(trip.name, "Trip-start pack", trip.travel_from)):
 		return None
@@ -187,7 +187,7 @@ def send_start_pack(trip, force=False) -> str | None:
 	return deliver(trip, client, "Trip-start pack", subject, message, trip.travel_from, attach_pdf=True)
 
 
-def send_daily_plan(trip, day, force=False) -> str | None:
+def send_daily_plan(trip, day, force=False):
 	client = client_for(trip)
 	if not client or (not force and already_sent(trip.name, "Daily plan", day)):
 		return None
@@ -280,8 +280,9 @@ def tell_about_changes(trip, method=None):
 
 
 @frappe.whitelist()
-def send_now(trip: str, kind: str) -> str:
-	"""The trip page's buttons: send the trip-start pack or today's plan now."""
+def send_now(trip: str, kind: str) -> dict:
+	"""The trip page's buttons: send the trip-start pack or today's plan now, even when one
+	went before (with today's details). Returns the new message's name and status."""
 	doc = frappe.get_doc("Trip", trip)
 	doc.check_permission("write")
 	if not doc.client:
@@ -294,14 +295,14 @@ def send_now(trip: str, kind: str) -> str:
 			title=_("Consent needed"),
 		)
 	if kind == "Trip-start pack":
-		status = send_start_pack(doc, force=True)
+		sent = send_start_pack(doc, force=True)
 	else:
 		today = getdate(nowdate())
 		if not (
 			doc.travel_from and getdate(doc.travel_from) <= today <= getdate(doc.travel_to or doc.travel_from)
 		):
 			frappe.throw(_("Today is not a day of this trip"))
-		status = send_daily_plan(doc, today, force=True)
-		if status is None:
+		sent = send_daily_plan(doc, today, force=True)
+		if sent is None:
 			frappe.throw(_("There is no plan for today in the itinerary"))
-	return status
+	return {"name": sent.name, "status": sent.status}

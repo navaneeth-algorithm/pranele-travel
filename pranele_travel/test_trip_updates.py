@@ -156,9 +156,15 @@ class TestTripUpdates(QuoteTestCase):
 			patch("pranele_travel.trip_updates.frappe.sendmail"),
 			patch("pranele_travel.trip_updates.frappe.attach_print", return_value=PDF),
 		):
-			self.assertEqual(send_now(trip.name, "Trip-start pack"), "Queued")
+			first = send_now(trip.name, "Trip-start pack")
+			self.assertEqual(first["status"], "Queued")
+			# sending again by hand makes a fresh pack with today's details
+			frappe.db.set_value("Travel Agency", self.agency, "phone", "8765656754")
+			second = send_now(trip.name, "Trip-start pack")
+		self.assertNotEqual(first["name"], second["name"])
+		self.assertIn("8765656754", frappe.db.get_value("Traveller Message", second["name"], "message"))
 		self.assertRaises(frappe.ValidationError, send_now, trip.name, "Daily plan")
-		name = frappe.get_all("Traveller Message", filters={"trip": trip.name}, pluck="name")[0]
+		name = first["name"]
 		frappe.set_user("Administrator")
 		other = make_user("staff.tu2@example.com")
 		make_agency("Updates Agency 2", make_user("owner.tu2@example.com"), other)
