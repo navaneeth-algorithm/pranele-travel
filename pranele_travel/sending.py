@@ -89,6 +89,8 @@ def with_client_link(message: str, context: dict) -> str:
 	link = context["client_link"]
 	if not link or link in message:
 		return message
+	if context["doc"].doctype == "Trip":
+		return message + "\n\n" + _("See your itinerary and approve it online: {0}").format(link)
 	return message + "\n\n" + _("See your quote and accept it online: {0}").format(link)
 
 
@@ -199,4 +201,5 @@ def whatsapp_link(doctype: str, name: str) -> str:
 		text = _("Hello {0}, your itinerary for {1} from {2} is ready.").format(
 			client.full_name or "", doc.destination or "", context["agency_name"]
 		)
+		text = with_client_link(text, context)
 	return f"https://wa.me/{number}?text={url_quote(text)}"

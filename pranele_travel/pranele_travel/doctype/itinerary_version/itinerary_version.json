@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trip",
+  "version",
+  "agency",
+  "column_break_main",
+  "status",
+  "approved_on",
+  "changes_section",
+  "changes",
+  "suppliers_to_tell",
+  "days_section",
+  "days_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "options": "Trip",
+   "label": "Trip",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "agency",
+   "fieldtype": "Link",
+   "options": "Travel Agency",
+   "label": "Agency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Waiting for client\nApproved\nReplaced",
+   "default": "Waiting for client",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved on",
+   "read_only": 1,
+   "depends_on": "approved_on"
+  },
+  {
+   "fieldname": "changes_section",
+   "fieldtype": "Section Break",
+   "label": "What changed"
+  },
+  {
+   "fieldname": "changes",
+   "fieldtype": "Small Text",
+   "label": "Changes from the previous version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "suppliers_to_tell",
+   "fieldtype": "Table",
+   "options": "Itinerary Supplier Flag",
+   "label": "Suppliers to tell",
+   "description": "Suppliers booked on a day that changed. Tick Told once they know."
+  },
+  {
+   "fieldname": "days_section",
+   "fieldtype": "Section Break",
+   "label": "Days",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "days_json",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "label": "Days (as saved)",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pranele Travel",
+ "name": "Itinerary Version",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "write": 1,
+   "role": "System Manager",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Agency Owner",
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "role": "Agency Staff",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:{trip}-V{version}",
+ "naming_rule": "Expression",
+ "title_field": "trip",
+ "track_changes": 1
+}

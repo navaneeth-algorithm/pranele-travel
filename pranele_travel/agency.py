@@ -31,6 +31,7 @@ APP_AGENCY_DOCTYPES = (
 	"Travel Quote",
 	"Trip",
 	"Tour Package",
+	"Itinerary Version",
 )
 
 AGENCY_DOCTYPES = CRM_AGENCY_DOCTYPES + APP_AGENCY_DOCTYPES
@@ -61,6 +62,7 @@ PARENT_LINKS = (
 	("deal", "CRM Deal"),
 	("price_request", "Price Request"),
 	("supplier", "Travel Supplier"),
+	("trip", "Trip"),
 )
 
 
