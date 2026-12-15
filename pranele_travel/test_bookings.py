@@ -142,5 +142,3 @@ class TestBookingRequests(QuoteTestCase):
 		self.assertIn(doc.token, script)
 		# texts are put in as JSON strings, so an apostrophe can't break the script
 		self.assertIn('"Thank you. We have noted that you can\\u0027t take it."', script)
-		with open("/tmp/booking_reply_script.js", "w") as f:
-			f.write(script)
