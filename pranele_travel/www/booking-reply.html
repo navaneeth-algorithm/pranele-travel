@@ -23,7 +23,7 @@
 		{% elif b.status == "Declined" %}
 			<div class="alert alert-secondary">{{ _("You declined this booking. Thank you for letting us know.") }}</div>
 		{% else %}
-			<form id="booking-form">
+			<form id="booking-form" onsubmit="return false">
 				<div class="form-group">
 					<label for="confirmation_number">{{ _("Your confirmation number") }}</label>
 					<input id="confirmation_number" name="confirmation_number" type="text" class="form-control" maxlength="140">
@@ -64,10 +64,14 @@
 				},
 				callback() {
 					form.style.display = "none";
-					document.getElementById("booking-result").innerHTML =
+					const text =
 						answer === "Confirmed"
-							? '<div class="alert alert-success">{{ _("Thank you. The booking is confirmed.") }}</div>'
-							: '<div class="alert alert-secondary">{{ _("Thank you. We have noted that you can\'t take it.") }}</div>';
+							? {{ _("Thank you. The booking is confirmed.") | tojson }}
+							: {{ _("Thank you. We have noted that you can't take it.") | tojson }};
+					const box = document.createElement("div");
+					box.className = answer === "Confirmed" ? "alert alert-success" : "alert alert-secondary";
+					box.textContent = text;
+					document.getElementById("booking-result").appendChild(box);
 				},
 				error() {
 					form.querySelectorAll("button").forEach((b) => (b.disabled = false));

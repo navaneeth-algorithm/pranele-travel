@@ -125,3 +125,22 @@ class TestBookingRequests(QuoteTestCase):
 		foreign = make_supplier("Other Town Hotel", "Hotel", "Mysuru").name
 		frappe.set_user(self.owner)
 		self.assertRaises(frappe.PermissionError, self.booking, foreign)
+
+	def test_reply_page_keeps_token_and_its_script(self):
+		import re
+
+		from frappe.website.serve import get_response
+
+		doc = self.booking(self.hotel)
+		frappe.set_user("Guest")
+		frappe.local.form_dict = frappe._dict(token=doc.token)
+		html = get_response("booking-reply").get_data(as_text=True)
+		frappe.set_user(self.owner)
+		# the form never submits itself (which would drop the token from the address)
+		self.assertIn('onsubmit="return false"', html)
+		script = next(s for s in re.findall(r"<script>(.*?)</script>", html, re.S) if "reply_to_booking" in s)
+		self.assertIn(doc.token, script)
+		# texts are put in as JSON strings, so an apostrophe can't break the script
+		self.assertIn('"Thank you. We have noted that you can\\u0027t take it."', script)
+		with open("/tmp/booking_reply_script.js", "w") as f:
+			f.write(script)
