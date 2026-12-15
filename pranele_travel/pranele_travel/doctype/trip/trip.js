@@ -243,3 +243,42 @@ function show_booking_sent(r) {
 		8,
 	);
 }
+
+// Trip updates for the travellers: send the trip-start pack or today's plan by hand
+frappe.ui.form.on("Trip", {
+	refresh(frm) {
+		if (frm.is_new() || !frm.doc.client || ["Completed", "Cancelled"].includes(frm.doc.status)) return;
+		const send = (kind) =>
+			frappe.call({
+				method: "pranele_travel.trip_updates.send_now",
+				args: { trip: frm.doc.name, kind },
+				freeze: true,
+				freeze_message: __("Sending..."),
+				callback: ({ message }) => {
+					frappe.show_alert(
+						message.status === "Failed"
+							? {
+									message: __(
+										"Could not send. Check the client's email and the email account.",
+									),
+									indicator: "red",
+								}
+							: { message: __("{0} sent to the client", [__(kind)]), indicator: "green" },
+						7,
+					);
+					// open the new message so its text can be checked
+					frappe.set_route("Form", "Traveller Message", message.name);
+				},
+			});
+		frm.add_custom_button(__("Send trip-start pack now"), () => send("Trip-start pack"), __("Send"));
+		const today = frappe.datetime.get_today();
+		if (frm.doc.travel_from <= today && today <= (frm.doc.travel_to || frm.doc.travel_from)) {
+			frm.add_custom_button(__("Send today's plan now"), () => send("Daily plan"), __("Send"));
+		}
+		frm.add_custom_button(
+			__("See messages sent"),
+			() => frappe.set_route("List", "Traveller Message", { trip: frm.doc.name }),
+			__("Send"),
+		);
+	},
+});

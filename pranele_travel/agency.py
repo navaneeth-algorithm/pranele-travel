@@ -33,6 +33,7 @@ APP_AGENCY_DOCTYPES = (
 	"Tour Package",
 	"Itinerary Version",
 	"Booking Request",
+	"Traveller Message",
 )
 
 AGENCY_DOCTYPES = CRM_AGENCY_DOCTYPES + APP_AGENCY_DOCTYPES

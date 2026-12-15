@@ -203,6 +203,7 @@ scheduler_events = {
 		"pranele_travel.price_requests.mark_no_reply",
 		"pranele_travel.sending.update_queued_statuses",
 		"pranele_travel.bookings.flag_late_replies",
+		"pranele_travel.trip_updates.send_trip_updates",
 	],
 }
 
