@@ -5,7 +5,8 @@
  "engine": "InnoDB",
  "issingle": 1,
  "field_order": [
-  "id_expiry_warning_days"
+  "id_expiry_warning_days",
+  "booking_reply_hours"
  ],
  "fields": [
   {
@@ -15,11 +16,19 @@
    "fieldtype": "Int",
    "label": "Warn about ID expiry (days before)",
    "non_negative": 1
+  },
+  {
+   "default": "24",
+   "description": "A booking request the supplier hasn't answered within this many hours is flagged as late.",
+   "fieldname": "booking_reply_hours",
+   "fieldtype": "Int",
+   "label": "Supplier reply time for bookings (hours)",
+   "non_negative": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 12:00:00.000000",
+ "modified": "2026-12-15 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Travel CRM Settings",

@@ -137,3 +137,109 @@ frappe.ui.form.on("Trip", {
 		}
 	},
 });
+
+// Booking requests to suppliers: a button to ask one, and a count of where they stand
+frappe.ui.form.on("Trip", {
+	refresh(frm) {
+		if (frm.is_new()) return;
+		frm.add_custom_button(__("Request booking"), () => request_booking(frm), __("Suppliers"));
+		frm.add_custom_button(
+			__("Booking requests"),
+			() => frappe.set_route("List", "Booking Request", { trip: frm.doc.name }),
+			__("Suppliers"),
+		);
+		frappe.xcall("pranele_travel.bookings.bookings_for_trip", { trip: frm.doc.name }).then((rows) => {
+			if (!rows.length) return;
+			const count = (test) => rows.filter(test).length;
+			const confirmed = count((r) => r.status === "Confirmed");
+			const late = count((r) => r.status === "Requested" && r.late);
+			const waiting = count((r) => r.status === "Requested" && !r.late);
+			const declined = count((r) => r.status === "Declined");
+			frm.dashboard.add_indicator(
+				__("Bookings confirmed: {0} of {1}", [confirmed, rows.length]),
+				"green",
+			);
+			if (waiting) frm.dashboard.add_indicator(__("Waiting for reply: {0}", [waiting]), "blue");
+			if (late) frm.dashboard.add_indicator(__("Late reply: {0}", [late]), "orange");
+			if (declined) frm.dashboard.add_indicator(__("Declined: {0}", [declined]), "red");
+		});
+	},
+});
+
+function request_booking(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Request booking"),
+		fields: [
+			{
+				fieldname: "supplier",
+				fieldtype: "Link",
+				options: "Travel Supplier",
+				label: __("Supplier"),
+				reqd: 1,
+				get_query: () => ({ filters: { active: 1 } }),
+			},
+			{
+				fieldname: "service_type",
+				fieldtype: "Select",
+				label: __("What to book"),
+				options: ["Room", "Taxi", "Guide", "Activity", "Meal", "Other"],
+				default: "Room",
+				reqd: 1,
+			},
+			{
+				fieldname: "quantity",
+				fieldtype: "Int",
+				label: __("How many"),
+				description: __("Rooms, cars, guides or people."),
+				default: 1,
+			},
+			{ fieldtype: "Column Break" },
+			{
+				fieldname: "date_from",
+				fieldtype: "Date",
+				label: __("From"),
+				default: frm.doc.travel_from,
+				reqd: 1,
+			},
+			{ fieldname: "date_to", fieldtype: "Date", label: __("To"), default: frm.doc.travel_to },
+			{ fieldtype: "Section Break" },
+			{
+				fieldname: "details",
+				fieldtype: "Small Text",
+				label: __("Details"),
+				description: __("For example: Deluxe rooms with breakfast."),
+			},
+		],
+		primary_action_label: __("Send request"),
+		primary_action(values) {
+			dialog.hide();
+			const go = () =>
+				frappe
+					.xcall("pranele_travel.bookings.request_booking", { trip: frm.doc.name, ...values })
+					.then((r) => {
+						show_booking_sent(r);
+						frm.reload_doc();
+					});
+			frm.is_dirty() ? frm.save().then(go) : go();
+		},
+	});
+	dialog.show();
+}
+
+function show_booking_sent(r) {
+	if (r.whatsapp_link) window.open(r.whatsapp_link, "_blank");
+	frappe.show_alert(
+		r.emailed
+			? { message: __("Booking request emailed to {0}", [r.supplier_name]), indicator: "green" }
+			: r.whatsapp_link
+				? { message: __("Opened WhatsApp for {0}", [r.supplier_name]), indicator: "blue" }
+				: {
+						message: __(
+							"{0} has no email or WhatsApp. Open the request and copy its reply link.",
+							[r.supplier_name],
+						),
+						indicator: "orange",
+					},
+		8,
+	);
+}
