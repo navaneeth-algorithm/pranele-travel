@@ -9,6 +9,8 @@
 	];
 
 	function rename(node) {
+		// a text node can be removed before the observer runs, leaving no parent
+		if (!node || !node.nodeType) return;
 		const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
 		let text;
 		while ((text = walker.nextNode())) {
