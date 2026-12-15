@@ -24,6 +24,9 @@
 				</div>
 			{% endif %}
 			{% if t.intro %}<p style="white-space: pre-wrap">{{ t.intro }}</p>{% endif %}
+			{% if t.team[""] %}
+				<p><b>{{ _("Your team for the whole trip") }}</b><br>{% for line in t.team[""] %}{{ line }}<br>{% endfor %}</p>
+			{% endif %}
 			{% for day in t.days %}
 				<div class="mb-3 pb-2" style="border-bottom: 1px solid var(--border-color, #eee)">
 					<b>{% if day.day_date %}{{ frappe.format(day.day_date, {"fieldtype": "Date"}) }}{% else %}{{ _("Day {0}").format(loop.index) }}{% endif %}{% if day.title %}: {{ day.title }}{% endif %}</b>
@@ -32,6 +35,7 @@
 					{% if day.transfers %}<div>{{ _("Transfers") }}: {{ day.transfers }}</div>{% endif %}
 					{% if day.hotel %}<div>{{ _("Stay") }}: {{ day.hotel }}</div>{% endif %}
 					{% if day.meals %}<div>{{ _("Meals") }}: {{ _(day.meals) }}</div>{% endif %}
+					{% for line in t.team.get(day.day_date, []) %}<div>{{ line }}</div>{% endfor %}
 					{% if day.notes %}<div class="text-muted" style="white-space: pre-wrap">{{ day.notes }}</div>{% endif %}
 				</div>
 			{% endfor %}
