@@ -172,6 +172,9 @@ doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 doc_events["Supplier Offer"]["after_insert"] = "pranele_travel.price_requests.record_offer_on_request"
 doc_events["CRM Deal"]["on_update"] = "pranele_travel.trips.create_trip_on_won"
 # the travel agent appears in Flow as soon as the site gets its first model
+# suspending an agency logs its people out; suspended agencies can't log in
+doc_events["Travel Agency"] = {"on_update": "pranele_travel.agency_signup.log_out_when_suspended"}
+on_login = "pranele_travel.agency_signup.block_suspended_login"
 doc_events["Flow Model"] = {"on_update": "pranele_travel.flow.sync_on_first_model"}
 
 # People who belong to no agency see no agency records (Pranele admins see all)
