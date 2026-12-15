@@ -256,9 +256,14 @@
    "link_doctype": "Traveller Message",
    "link_fieldname": "trip",
    "group": "Messages"
+  },
+  {
+   "link_doctype": "Trip Issue",
+   "link_fieldname": "trip",
+   "group": "Concerns"
   }
  ],
- "modified": "2026-12-15 14:00:00.000000",
+ "modified": "2026-12-15 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Trip",
