@@ -8,7 +8,76 @@ It is an add-on. It needs Frappe Framework v16 and Frappe CRM, and it does not c
 
 Early skeleton. Features are being added.
 
-## Install
+## Run it on your own machine
+
+This gives you a local test site with Frappe 16, Frappe CRM and this app, the same setup we develop and test on. MariaDB and Redis run in Docker, so nothing else on your machine is touched.
+
+### What you need
+
+- Linux or WSL2 (Ubuntu 24.04 is what we use), Docker, git and curl
+- These packages:
+
+  ```bash
+  sudo apt install -y build-essential pkg-config libmariadb-dev mariadb-client cron
+  ```
+
+- An entry so the site name opens locally (needed once):
+
+  ```bash
+  echo "127.0.0.1 crm-test.localhost" | sudo tee -a /etc/hosts
+  ```
+
+The setup script installs the rest itself: Python 3.14 (through [uv](https://docs.astral.sh/uv/)), the `bench` tool, Node 24 and yarn.
+
+### Set up (10 to 20 minutes, once)
+
+```bash
+mkdir -p ~/projects && cd ~/projects
+git clone https://github.com/navaneeth-algorithm/pranele_travel.git
+mkdir frappe-crm-local && cd frappe-crm-local
+bash ../pranele_travel/docs/setup-crm-local.sh
+```
+
+The script:
+
+1. Starts MariaDB 11.8 on port 3307 and Redis 7 on port 6380 in Docker (containers `crm-mariadb` and `crm-redis`, root password `root`).
+2. Installs Python 3.14, `bench`, Node 24 and yarn.
+3. Makes a Frappe 16 bench in `frappe-bench/`.
+4. Gets Frappe CRM (`main`) and links your `pranele_travel` clone into `apps/`, so switching branches in your clone is what the site runs.
+5. Makes the site `crm-test.localhost` with both apps, developer mode on, tests allowed and outgoing email muted.
+
+It is safe to run again: it reuses the containers and the bench, and remakes the site from scratch.
+
+### Start it
+
+```bash
+cd ~/projects/frappe-crm-local/frappe-bench
+bench start
+```
+
+Open <http://crm-test.localhost:8000/crm> and log in as `Administrator` with password `admin`. The Pranele Travel workspace is at <http://crm-test.localhost:8000/desk/pranele-travel>.
+
+After you pull new code or switch branches, run this in `frappe-bench/` to update the database and the assets:
+
+```bash
+bench --site crm-test.localhost migrate
+bench build --app pranele_travel
+```
+
+After a reboot, start the database again with `docker start crm-mariadb crm-redis`.
+
+### Run the tests
+
+```bash
+cd ~/projects/frappe-crm-local/frappe-bench
+bench --site crm-test.localhost run-tests --app pranele_travel
+```
+
+The manual test cases, the security checks and the load tests are described in [docs/TESTING.md](docs/TESTING.md).
+
+## Install on an existing bench
+
+If you already have a Frappe 16 bench:
 
 ```bash
 cd frappe-bench
@@ -16,6 +85,7 @@ bench get-app crm --branch main
 bench get-app https://github.com/navaneeth-algorithm/pranele_travel --branch main
 bench --site your-site install-app crm
 bench --site your-site install-app pranele_travel
+bench --site your-site migrate
 ```
 
 On Frappe Cloud, add `crm` and this repo to the bench, deploy, then install both apps on the site.
@@ -28,6 +98,15 @@ This app uses `pre-commit` for formatting and linting (ruff, eslint, prettier, p
 cd apps/pranele_travel
 pre-commit install
 ```
+
+## Docs
+
+| File | What it is |
+| --- | --- |
+| [docs/setup-crm-local.sh](docs/setup-crm-local.sh) | The local setup script above |
+| [docs/TESTING.md](docs/TESTING.md) | Test plan: automated tests, manual test cases, load tests |
+| [docs/test-cases.xlsx](docs/test-cases.xlsx) | Manual test cases: features, agency privacy, security, load targets |
+| [docs/load/](docs/load) | Load test scripts for Locust and k6 |
 
 ## License
 
