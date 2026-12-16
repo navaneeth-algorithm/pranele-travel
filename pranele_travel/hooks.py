@@ -186,6 +186,9 @@ has_permission = {
 }
 
 # Owner and assign-to menus in Frappe CRM only list people from the same agency
+# The trip request list and board show destination and dates instead of company columns.
+extend_doctype_class = {"CRM Deal": ["pranele_travel.overrides.crm_deal.TripRequest"]}
+
 override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.agency.get_users"}
 
 # doc_events = {

@@ -176,3 +176,32 @@ class TestDemo(IntegrationTestCase):
 			self.assertFalse(
 				frappe.db.exists(doctype, {"agency": agency} if doctype != "Travel Agency" else agency)
 			)
+
+
+class TestTripRequestList(IntegrationTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_list_shows_the_trip_not_the_company(self):
+		from crm.api.doc import get_data
+
+		frappe.db.delete("CRM View Settings", {"dt": "CRM Deal", "is_standard": 1})
+		frappe.get_doc(
+			doctype="CRM Deal", destination="Hampi", travel_from="2027-02-01", travel_to="2027-02-03"
+		).insert()
+		data = get_data(doctype="CRM Deal", filters={}, order_by="modified desc", view={"view_type": "list"})
+		keys = [column["key"] for column in data["columns"]]
+		self.assertEqual(keys[:3], ["destination", "travel_from", "travel_to"])
+		self.assertFalse({"organization", "annual_revenue"} & set(keys))
+		row = next(row for row in data["data"] if row["destination"] == "Hampi")
+		self.assertEqual(str(row["travel_from"]), "2027-02-01")
+
+	def test_board_cards_show_the_destination(self):
+		from frappe.model.base_document import get_controller
+
+		settings = get_controller("CRM Deal").default_kanban_settings()
+		self.assertEqual(settings["title_field"], "destination")
+		self.assertNotIn("annual_revenue", settings["kanban_fields"])
