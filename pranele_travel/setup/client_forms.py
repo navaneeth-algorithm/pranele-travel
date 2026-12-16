@@ -3,7 +3,8 @@
 Frappe CRM's own screens are made for selling to companies: they ask for the organisation, its
 website, revenue, employees, industry and social pages. Most travel clients are families and
 individuals (Sri), so the screens keep the person and the trip, and the company is one optional
-field, "Company (for corporate trips)". Frappe CRM's code is not changed, only its screen layouts.
+field, "Family / Company": a family name such as "Balekumeri family", or a company for a
+corporate trip. Frappe CRM's code is not changed, only its screen layouts.
 
 The layouts are cut down once (after install, or by a patch on sites that had the app already),
 so fields an admin adds back later stay.
@@ -14,7 +15,8 @@ import json
 import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
-COMPANY_LABEL = "Company (for corporate trips)"
+COMPANY_LABEL = "Family / Company"
+COMPANY_HELP = "The client's family, such as Balekumeri family, or their company for a corporate trip"
 CLIENT_DOCTYPES = ("CRM Lead", "CRM Deal")
 LAYOUT_TYPES = ("Quick Entry", "Side Panel", "Data Fields")
 
@@ -37,19 +39,23 @@ COMPANY_FIELDS = {
 ORGANIZATION_SECTIONS = {"organization_section", "organization_details_section"}
 COMPANY_SECTION = {
 	"name": "company_section",
-	"label": "Company",
+	"label": COMPANY_LABEL,
 	"columns": [{"name": "column_company", "fields": ["organization"]}],
 }
 RENAMED_SECTIONS = {"Organization Details": "Details"}
 
 
 def setup_company_label():
-	"""The company field reads "Company (for corporate trips)" and is never required."""
+	"""The company field reads "Family / Company" and is never required. Sri: the account is
+	usually a family, and several people of one family book trips over the years."""
 	for doctype in CLIENT_DOCTYPES:
 		make_property_setter(
 			doctype, "organization", "label", COMPANY_LABEL, "Data", validate_fields_for_doctype=False
 		)
 		make_property_setter(doctype, "organization", "reqd", "0", "Check", validate_fields_for_doctype=False)
+		make_property_setter(
+			doctype, "organization", "description", COMPANY_HELP, "Text", validate_fields_for_doctype=False
+		)
 
 
 def simplify_client_forms():

@@ -63,7 +63,11 @@ class TestOneApp(IntegrationTestCase):
 		rows = menu_rows()
 		names = [name for name, _hidden in rows]
 		travel = [name for name, *_rest in TRAVEL_MENU]
-		self.assertEqual(names[: len(travel) + 1], [*travel, MENU_END])
+		self.assertEqual(names[: len(travel)], travel)
+		self.assertEqual(travel[-1], MENU_END)
+		# sales and pricing, then trips, then suppliers, each group closed by a line
+		types = [row.type for row in frappe.get_single("FCRM Settings").dropdown_items][: len(travel)]
+		self.assertEqual(types.count("Separator"), 3)
 		# the CRM's own items are still there, after ours
 		self.assertIn("logout", names)
 		add_travel_menu()
@@ -167,6 +171,9 @@ class TestDemo(IntegrationTestCase):
 		lead = frappe.get_doc("CRM Lead", {"agency": agency, "first_name": "Priya"})
 		self.assertEqual((lead.destination, lead.adults, lead.children), ("Coorg", 2, 1))
 		self.assertFalse(lead.organization)
+		deal = frappe.get_doc("CRM Deal", {"agency": agency})
+		self.assertEqual(deal.organization, "Nair family")
+		self.assertEqual(len(frappe.get_all("Contact", filters={"company_name": "Nair family"})), 2)
 		quote = frappe.get_doc("Travel Quote", {"agency": agency})
 		# a price for each of the three options, from the rate contracts and the taxi offer
 		for option in ("budget", "standard", "premium"):
@@ -178,6 +185,7 @@ class TestDemo(IntegrationTestCase):
 
 		self.assertGreater(demo.remove_demo(), 10)
 		self.assertFalse(demo.demo_exists())
+		self.assertFalse(frappe.db.exists("CRM Organization", "Nair family"))
 		for doctype in ("Travel Agency", "CRM Lead", "CRM Deal", "Travel Quote", "Travel Supplier"):
 			self.assertFalse(
 				frappe.db.exists(doctype, {"agency": agency} if doctype != "Travel Agency" else agency)

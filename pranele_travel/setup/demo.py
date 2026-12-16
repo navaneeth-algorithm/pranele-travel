@@ -10,7 +10,8 @@ from today, so the trips are always a few weeks ahead.
 
 What it makes, as one story in Coorg:
 - a new enquiry from Priya Sharma on WhatsApp, a family of three;
-- a trip request from Arjun Nair, a family of four, with a taxi price asked from a supplier,
+- a trip request from Arjun Nair of the Nair family (his sister Meera is a client too), a family
+  of four, with a taxi price asked from a supplier,
   the supplier's offer, and a quote with Budget, Standard and Premium options ready to send;
 - the suppliers behind it (a homestay, a hotel, a resort, a taxi firm) with rate contracts;
 - a ready-made "Coorg weekend getaway" package.
@@ -32,6 +33,7 @@ REMOVE_ORDER = (
 	"CRM Deal",
 	"CRM Lead",
 	"Contact",
+	"CRM Organization",
 	"Tour Package",
 	"Rate Contract",
 	"Travel Supplier",
@@ -205,11 +207,26 @@ def make_enquiry(agency: str):
 def make_trip_request(agency: str, suppliers: dict, contracts: dict):
 	"""A trip request a few steps further on: suppliers asked, an offer in, a quote ready."""
 	travel_from = add_days(today(), 30)
+	# the account is the family: several people of one family book trips over the years (Sri)
+	family = tagged(
+		frappe.get_doc(doctype="CRM Organization", organization_name="Nair family", agency=agency)
+	)
+	tagged(
+		frappe.get_doc(
+			doctype="Contact",
+			first_name="Meera",
+			last_name="Nair",
+			company_name=family.name,
+			email_ids=[{"email_id": "meera.nair@example.com", "is_primary": 1}],
+			agency=agency,
+		)
+	)
 	client = tagged(
 		frappe.get_doc(
 			doctype="Contact",
 			first_name="Arjun",
 			last_name="Nair",
+			company_name=family.name,
 			email_ids=[{"email_id": "arjun.nair@example.com", "is_primary": 1}],
 			phone_nos=[{"phone": "+91 98860 22222", "is_primary_mobile_no": 1}],
 			agency=agency,
@@ -218,6 +235,7 @@ def make_trip_request(agency: str, suppliers: dict, contracts: dict):
 	deal = tagged(
 		frappe.get_doc(
 			doctype="CRM Deal",
+			organization=family.name,
 			contacts=[{"contact": client.name, "is_primary": 1}],
 			source=source("Phone"),
 			destination="Coorg",

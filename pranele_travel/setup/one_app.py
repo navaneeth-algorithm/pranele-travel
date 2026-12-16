@@ -16,16 +16,22 @@ MENU_FIELD = "dropdown_items"
 MENU_PREFIX = "pranele_"
 MENU_END = "pranele_separator"
 
-# (name1, label, desk route, lucide icon); in the order they show in the menu
+# (name1, label, desk route, lucide icon); in the order they show in the menu. A row with no
+# route is a line. Grouped the way Sri works: sales and pricing (enquiry to approved quote),
+# then trips, then suppliers. Enquiries and trip requests themselves are in the CRM's sidebar.
 TRAVEL_MENU = (
 	("pranele_dashboard", "Travel dashboard", "/desk/pranele-travel", "layout-dashboard"),
 	("pranele_quotes", "Quotes", "/desk/travel-quote", "file-text"),
 	("pranele_price_requests", "Price requests", "/desk/price-request", "badge-indian-rupee"),
 	("pranele_packages", "Tour packages", "/desk/tour-package", "package"),
+	("pranele_separator_trips", "", None, None),
 	("pranele_trips", "Trips", "/desk/trip", "plane"),
 	("pranele_bookings", "Booking requests", "/desk/booking-request", "calendar-check"),
+	("pranele_concerns", "Traveller concerns", "/desk/trip-issue", "life-buoy"),
+	("pranele_separator_suppliers", "", None, None),
 	("pranele_suppliers", "Suppliers", "/desk/travel-supplier", "hotel"),
 	("pranele_rates", "Rate contracts", "/desk/rate-contract", "receipt"),
+	(MENU_END, "", None, None),
 )
 
 
@@ -42,30 +48,50 @@ def set_home_app():
 	frappe.db.set_value("User", {"default_app": OLD_APP}, "default_app", HOME_APP, update_modified=False)
 
 
-def add_travel_menu():
-	"""Put the travel screens at the top of the CRM's menu, then a line, once.
+def menu_row(name1, label, route, icon):
+	if route is None:
+		return {"name1": name1, "label": "", "type": "Separator", "is_standard": 0}
+	return {
+		"name1": name1,
+		"label": label,
+		"type": "Route",
+		"route": route,
+		"icon": icon,
+		"open_in_new_window": 0,
+		"is_standard": 0,
+	}
 
-	Items already there keep the place, and the hidden tick, an admin gave them; only their
-	label, route and icon follow this app."""
+
+def add_travel_menu():
+	"""Put the travel screens at the top of the CRM's menu, in their groups.
+
+	The travel rows stay together where they are (at the very top the first time) and in this
+	app's order. A row an admin hid stays hidden."""
 	if not frappe.db.exists("DocType", SETTINGS):
 		return
 	settings = frappe.get_single(SETTINGS)
-	rows = {row.name1: row for row in settings.get(MENU_FIELD)}
-	new_rows = []
-	for name1, label, route, icon in TRAVEL_MENU:
-		values = {"label": label, "type": "Route", "route": route, "icon": icon, "open_in_new_window": 0}
-		if name1 in rows:
-			rows[name1].update(values)
-		else:
-			new_rows.append({"name1": name1, "is_standard": 0, **values})
-	if MENU_END not in rows:
-		# a line under the travel rows
-		new_rows.append({"name1": MENU_END, "label": "", "type": "Separator", "is_standard": 0})
-	if new_rows:
-		# new travel rows go just above the line under the travel rows, or else at the very top
-		end = next((i for i, row in enumerate(settings.get(MENU_FIELD)) if row.name1 == MENU_END), 0)
-		for offset, values in enumerate(new_rows):
-			settings.append(MENU_FIELD, values, end + offset)
+	rows = settings.get(MENU_FIELD)
+	ours = [row for row in rows if (row.name1 or "").startswith(MENU_PREFIX)]
+	hidden = {row.name1 for row in ours if row.hidden}
+	wanted = [{**menu_row(*item), "hidden": int(item[0] in hidden)} for item in TRAVEL_MENU]
+	together = bool(ours) and rows.index(ours[-1]) - rows.index(ours[0]) == len(ours) - 1
+	if together and len(ours) == len(wanted) and all(
+		all((row.get(key) or None) == (value or None) for key, value in values.items())
+		for row, values in zip(ours, wanted, strict=True)
+	):
+		return
+	at = rows.index(ours[0]) if ours else 0
+	others = [row for row in rows if row not in ours]
+	settings.set(MENU_FIELD, [])
+	for row in others[:at]:
+		settings.append(MENU_FIELD, row)
+	for values in wanted:
+		settings.append(MENU_FIELD, values)
+	for row in others[at:]:
+		settings.append(MENU_FIELD, row)
+	# rows taken over from before keep their old place number otherwise
+	for idx, row in enumerate(settings.get(MENU_FIELD), start=1):
+		row.idx = idx
 	settings.flags.ignore_mandatory = True
 	settings.flags.ignore_permissions = True
 	settings.save()
