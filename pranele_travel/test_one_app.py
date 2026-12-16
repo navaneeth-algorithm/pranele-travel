@@ -69,6 +69,12 @@ class TestOneApp(IntegrationTestCase):
 		add_travel_menu()
 		self.assertEqual(menu_rows(), rows)
 
+	def test_travel_desk_leads_back_to_the_crm_first(self):
+		first = frappe.get_doc("Sidebar", "Pranele Travel").items[0]
+		self.assertEqual((first.label, first.url), ("Back to Pranele CRM", "/crm"))
+		shortcut = frappe.get_doc("Workspace", "Pranele Travel").shortcuts[0]
+		self.assertEqual((shortcut.label, shortcut.url), ("Back to Pranele CRM", "/crm"))
+
 	def test_travel_menu_keeps_what_an_admin_hid_and_brings_back_a_lost_row(self):
 		settings = frappe.get_single("FCRM Settings")
 		for row in settings.dropdown_items:

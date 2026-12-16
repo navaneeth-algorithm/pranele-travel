@@ -14,6 +14,22 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
+   "label": "Back to Pranele CRM",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link",
+   "link_type": "URL",
+   "icon": "arrow-left",
+   "url": "/crm"
+  },
+  {
+   "added": 0,
+   "child": 0,
+   "collapsible": 0,
+   "hidden": 0,
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
    "label": "Home",
    "open_in_new_tab": 0,
    "show_arrow": 0,
@@ -312,7 +328,7 @@
    "icon": "settings"
   }
  ],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-16 19:30:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Pranele Travel",
