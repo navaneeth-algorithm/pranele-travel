@@ -102,9 +102,9 @@ class TestDashboard(QuoteTestCase):
 		issue.save()
 		self.assertTrue(issue.resolved_on)
 
-	def test_agency_members_land_on_the_dashboard(self):
-		self.assertEqual(frappe.db.get_value("User", self.staff, "default_app"), "pranele_travel")
-		self.assertEqual(frappe.db.get_value("User", self.owner, "default_app"), "pranele_travel")
+	def test_agency_members_land_on_pranele_crm(self):
+		self.assertEqual(frappe.db.get_value("User", self.staff, "default_app"), "crm")
+		self.assertEqual(frappe.db.get_value("User", self.owner, "default_app"), "crm")
 
 	def test_home_page_shows_every_number(self):
 		# the page finds each number by its label, so every block must name a label

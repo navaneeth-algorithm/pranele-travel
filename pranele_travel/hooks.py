@@ -12,15 +12,8 @@ app_license = "mit"
 
 required_apps = ["crm"]
 
-# Each item in the list will be shown as an app in the apps page
-add_to_apps_screen = [
-	{
-		"name": "pranele_travel",
-		"logo": "/assets/pranele_travel/logo.svg",
-		"title": "Pranele Travel",
-		"route": "/desk/pranele-travel",
-	}
-]
+# No tile of our own on the apps screen: people see one app, Pranele CRM (/crm), and reach the
+# travel screens from its Travel menu (pranele_travel.setup.one_app).
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to

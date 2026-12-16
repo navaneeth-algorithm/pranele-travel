@@ -84,7 +84,7 @@ TRAVELLERS_JS = """function setupForm({ doc }) {
 		actions: [
 			{
 				label: __("Travellers and IDs"),
-				onClick: () => window.open("/desk/contact/" + encodeURIComponent(doc.name), "_blank"),
+				onClick: () => window.open("/desk/contact/" + encodeURIComponent(doc.name), "_self"),
 			},
 		],
 	}

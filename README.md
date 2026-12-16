@@ -55,7 +55,7 @@ cd ~/projects/frappe-crm-local/frappe-bench
 bench start
 ```
 
-Open <http://crm-test.localhost:8000/crm> and log in as `Administrator` with password `admin`. The Pranele Travel workspace is at <http://crm-test.localhost:8000/desk/pranele-travel>.
+Open <http://crm-test.localhost:8000/crm> and log in as `Administrator` with password `admin`. People see one app, Pranele CRM: the travel screens (quotes, trips, suppliers and the rest) are in the menu under the Pranele name at the top of the CRM's sidebar. The travel dashboard is at <http://crm-test.localhost:8000/desk/pranele-travel>.
 
 After you pull new code or switch branches, run this in `frappe-bench/` to update the database and the assets:
 
@@ -74,6 +74,20 @@ bench --site crm-test.localhost run-tests --app pranele_travel
 ```
 
 The manual test cases, the security checks and the load tests are described in [docs/TESTING.md](docs/TESTING.md).
+
+### Demo data
+
+For a demo or a demo video, on a test site only. It makes a family enquiry to Coorg, a trip request with a supplier's taxi offer and a quote with Budget, Standard and Premium options, four suppliers with rate contracts and a tour package, in an agency called Pranele Demo Travels:
+
+```bash
+bench --site crm-test.localhost execute pranele_travel.setup.demo.make_demo
+# or in an agency of your own:
+bench --site crm-test.localhost execute pranele_travel.setup.demo.make_demo --kwargs "{'agency': 'My Agency'}"
+# remove it all again (everything tagged Demo):
+bench --site crm-test.localhost execute pranele_travel.setup.demo.remove_demo
+```
+
+Without a terminal (Frappe Cloud), a System Manager can run the same from the browser console on any desk page: `frappe.call({method: "pranele_travel.setup.demo.make_demo", type: "POST"})`, and `remove_demo` the same way.
 
 ## Install on an existing bench
 
