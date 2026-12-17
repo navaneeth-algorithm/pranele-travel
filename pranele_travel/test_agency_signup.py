@@ -58,6 +58,13 @@ class TestAgencySignup(IntegrationTestCase):
 		self.assertIn("Owner's ID proof", doc.missing_documents)
 		self.assertRaises(frappe.ValidationError, approve, doc.name)
 
+	def test_same_agency_name_waiting_is_refused(self):
+		self.apply({"pan_card": PDF})
+		with self.assertRaises(frappe.ValidationError) as caught:
+			self.apply({"pan_card": PDF}, email="other@westernghats.example.com")
+		self.assertIn("already waiting for review", str(caught.exception))
+		self.apply({"pan_card": PDF}, email="other@westernghats.example.com", agency_name="Eastern Ghats Tours")
+
 	def test_documents_are_private_and_checked(self):
 		result = self.apply({"pan_card": PDF, "owner_id_proof": ("id.PDF", PDF[1])})
 		frappe.set_user("Administrator")
