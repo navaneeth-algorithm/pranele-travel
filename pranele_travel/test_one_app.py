@@ -10,7 +10,7 @@ from pranele_travel.setup.client_forms import (
 	ORGANIZATION_SECTIONS,
 	simplify_layout,
 )
-from pranele_travel.setup.one_app import MENU_END, TRAVEL_MENU, add_travel_menu, set_home_app
+from pranele_travel.setup.one_app import MENU_PREFIX, remove_travel_menu, set_home_app
 
 
 def menu_rows():
@@ -59,40 +59,29 @@ class TestOneApp(IntegrationTestCase):
 		set_home_app()
 		self.assertEqual(frappe.db.get_single_value("System Settings", "default_app"), "frappe")
 
-	def test_travel_menu_is_at_the_top_of_the_crm_menu_once(self):
-		rows = menu_rows()
-		names = [name for name, _hidden in rows]
-		travel = [name for name, *_rest in TRAVEL_MENU]
-		self.assertEqual(names[: len(travel)], travel)
-		self.assertEqual(travel[-1], MENU_END)
-		# sales and pricing, then trips, then suppliers, each group closed by a line
-		types = [row.type for row in frappe.get_single("FCRM Settings").dropdown_items][: len(travel)]
-		self.assertEqual(types.count("Separator"), 3)
-		# the CRM's own items are still there, after ours
-		self.assertIn("logout", names)
-		add_travel_menu()
-		self.assertEqual(menu_rows(), rows)
+	def test_crm_menu_has_no_desk_links(self):
+		names = [name for name, _hidden in menu_rows()]
+		self.assertFalse([name for name in names if name.startswith(MENU_PREFIX)])
+
+	def test_old_travel_menu_rows_are_removed_and_crm_rows_kept(self):
+		settings = frappe.get_single("FCRM Settings")
+		crm_rows = [row.name1 for row in settings.dropdown_items]
+		settings.append(
+			"dropdown_items",
+			{"name1": "pranele_quotes", "label": "Quotes", "type": "Route", "route": "/desk/travel-quote"},
+		)
+		settings.flags.ignore_mandatory = True
+		settings.save()
+		remove_travel_menu()
+		self.assertEqual([name for name, _hidden in menu_rows()], crm_rows)
+		remove_travel_menu()
+		self.assertEqual([name for name, _hidden in menu_rows()], crm_rows)
 
 	def test_travel_desk_leads_back_to_the_crm_first(self):
 		first = frappe.get_doc("Sidebar", "Pranele Travel").items[0]
 		self.assertEqual((first.label, first.url), ("Back to Pranele CRM", "/crm"))
 		shortcut = frappe.get_doc("Workspace", "Pranele Travel").shortcuts[0]
 		self.assertEqual((shortcut.label, shortcut.url), ("Back to Pranele CRM", "/crm"))
-
-	def test_travel_menu_keeps_what_an_admin_hid_and_brings_back_a_lost_row(self):
-		settings = frappe.get_single("FCRM Settings")
-		for row in settings.dropdown_items:
-			if row.name1 == "pranele_rates":
-				row.hidden = 1
-		settings.dropdown_items = [row for row in settings.dropdown_items if row.name1 != "pranele_trips"]
-		settings.save()
-		add_travel_menu()
-		rows = dict(menu_rows())
-		self.assertEqual(rows["pranele_rates"], 1)
-		self.assertIn("pranele_trips", rows)
-		names = [name for name, _hidden in menu_rows()]
-		self.assertLess(names.index("pranele_trips"), names.index(MENU_END))
-		self.assertEqual(names.count(MENU_END), 1)
 
 
 class TestClientForms(IntegrationTestCase):

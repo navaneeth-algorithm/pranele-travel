@@ -187,7 +187,23 @@ has_permission = {
 
 # Owner and assign-to menus in Frappe CRM only list people from the same agency
 # The trip request list and board show destination and dates instead of company columns.
-extend_doctype_class = {"CRM Deal": ["pranele_travel.overrides.crm_deal.TripRequest"]}
+extend_doctype_class = {
+	"CRM Deal": ["pranele_travel.overrides.crm_deal.TripRequest"],
+	# default list columns for the travel pages inside the Pranele CRM app
+	**{
+		doctype: [f"pranele_travel.overrides.travel_lists.{doctype.replace(' ', '')}List"]
+		for doctype in (
+			"Price Request",
+			"Travel Quote",
+			"Tour Package",
+			"Trip",
+			"Booking Request",
+			"Trip Issue",
+			"Travel Supplier",
+			"Rate Contract",
+		)
+	},
+}
 
 override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.agency.get_users"}
 

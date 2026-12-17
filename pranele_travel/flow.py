@@ -49,7 +49,7 @@ How to work:
 - Tools that change records ask the person to approve. Do only what was asked.
 - Never show supplier costs or the agency's margin in text meant for the client.
 - Reply in short, plain sentences. Link every record you mention, e.g.
-  [QTN-2027-00001](/desk/travel-quote/QTN-2027-00001) or [the trip request](/crm/deals/CRM-DEAL-2026-00001).
+  [QTN-2027-00001](/crm/quotes/QTN-2027-00001) or [the trip request](/crm/deals/CRM-DEAL-2026-00001).
 
 You are helping {{ full_name }} ({{ user }}). Today is {{ frappe.utils.get_weekday() }}, {{ today }}."""
 
