@@ -8,6 +8,7 @@ Add your first lead,Add your first enquiry
 Any failed lead syncs will show up here,Any failed enquiry syncs will show up here
 Are you sure you want to convert {0} lead(s) to deal(s)?,Are you sure you want to convert {0} enquiry(s) to trip request(s)?
 Are you sure you want to delete this organization?,Are you sure you want to delete this family / company?
+Assign {0} leads with no owner,Assign {0} enquiries with no owner
 Auto Update Expected Deal Value,Auto Update Expected Trip Request Value
 Auto update Expected Deal Value,Auto update Expected Trip Request Value
 Auto-assign leads/deals to the right sales user based on predefined conditions.,Auto-assign enquiries/trip requests to the right sales user based on predefined conditions.
@@ -31,6 +32,7 @@ Avg. time to close a deal,Avg. time to close a trip request
 Avg. time to close a lead,Avg. time to close an enquiry
 Avg. won deal value,Avg. won trip request value
 Bring in your leads,Bring in your enquiries
+CRM,Pranele CRM
 CRM Deal has no field {0},CRM Trip request has no field {0}
 "Calls made through Twilio or Exotel are logged here, along with calls you log by hand on a lead or deal.","Calls made through Twilio or Exotel are logged here, along with calls you log by hand on an enquiry or trip request."
 Cannot convert a lead with status {0},Cannot convert an enquiry with status {0}
@@ -42,6 +44,7 @@ Choose a lead temperature,Choose an enquiry temperature
 Choose how the dashboard forecasts deals and shows currency.,Choose how the dashboard forecasts trip requests and shows currency.
 Choose which leads/deals are affected by this policy.,Choose which enquiries/trip requests are affected by this policy.
 Common reasons for losing deals,Common reasons for losing trip requests
+Contact {0} new leads,Contact {0} new enquiries
 "Contacts are the people you talk to at your leads and customers. They are added when you convert a lead, or you can add them here.","Contacts are the people you talk to at your enquiries and customers. They are added when you convert an enquiry, or you can add them here."
 Convert lead to deal,Convert enquiry to trip request
 Convert to Deal,Convert to Trip Request
@@ -73,6 +76,8 @@ Deals by salesperson,Trip requests by salesperson
 Deals by source,Trip requests by source
 Deals by stage,Trip requests by stage
 Deals by territory,Trip requests by territory
+Deals created in,Trip requests created in
+Deals won,Trip requests won
 Delete Organization,Delete Family / Company
 Email From Lead,Email From Enquiry
 Error converting to deal: {0},Error converting to trip request: {0}
@@ -96,6 +101,7 @@ Importing leads...,Importing enquiries...
 Importing {0} of {1} leads...,Importing {0} of {1} enquiries...
 Invalid deal,Invalid trip request
 Invalid lead details supplied.,Invalid enquiry details supplied.
+Largest open deals,Largest open trip requests
 Lead,Enquiry
 Lead Data,Enquiry Data
 Lead Details,Enquiry Details
@@ -119,21 +125,32 @@ Lead temperature must be one of {0},Enquiry temperature must be one of {0}
 Lead to deal conversion pipeline,Enquiry to trip request conversion pipeline
 Lead {0} is already converted to Deal {1},Enquiry {0} is already converted to Trip request {1}
 Leads,Enquiries
+Leads & Deals,Enquiries & Trip Requests
+Leads and deals created in,Enquiries and trip requests created in
+"Leads and deals created in the period, by how far they got","Enquiries and trip requests created in the period, by how far they got"
+Leads and deals you work on will show up here.,Enquiries and trip requests you work on will show up here.
 Leads by Source,Enquiries by Source
 Leads by source,Enquiries by source
+Leads created in,Enquiries created in
 Lost Deal Reasons,Lost Trip Request Reasons
 Lost deal reasons,Lost trip request reasons
 "Makes ""Expected Closure Date"" and ""Expected Deal Value"" mandatory for deal value forecasting","Makes ""Expected Closure Date"" and ""Expected Trip Request Value"" mandatory for trip request value forecasting"
 Mark lead/deal as replied on response,Mark enquiry/trip request as replied on response
 Match each column in your file to a lead field.,Match each column in your file to an enquiry field.
 My Open Deals,My Open Trip Requests
+My deals,My trip requests
+My leads,My enquiries
+My leads and deals,My enquiries and trip requests
 New Deal,New Trip Request
 New Lead Sync Source,New Enquiry Sync Source
 New Organization,New Family / Company
 New organization will be created based on the data in details section,New family / company will be created based on the data in details section
 No deals yet,No trip requests yet
+No leads or deals in this period.,No enquiries or trip requests in this period.
 No leads yet,No enquiries yet
+No open deals with a value yet.,No open trip requests with a value yet.
 No organizations yet,No families / companies yet
+No tasks outside your leads and deals.,No tasks outside your enquiries and trip requests.
 Not allowed to add contact to Deal,Not allowed to add contact to Trip request
 Not allowed to convert Lead to Deal,Not allowed to convert Enquiry to Trip request
 Not allowed to remove contact from Deal,Not allowed to remove contact from Trip request
@@ -143,6 +160,9 @@ Number of deals,Number of trip requests
 Number of deals and total value per salesperson,Number of trip requests and total value per salesperson
 Ongoing Deals,Ongoing Trip Requests
 Ongoing deals,Ongoing trip requests
+Open leads and deals,Open enquiries and trip requests
+Open leads and deals nobody is assigned to,Open enquiries and trip requests nobody is assigned to
+Open leads and deals with no follow-up and no activity in 7 days,Open enquiries and trip requests with no follow-up and no activity in 7 days
 Or create leads manually,Or create enquiries manually
 Organization,Family / Company
 Organization Details,Family / Company Details
@@ -177,12 +197,19 @@ Update the modified timestamp on new email communication & comments for leads & 
 Upload a spreadsheet of your existing leads.,Upload a spreadsheet of your existing enquiries.
 Use New Deal to create a deal for this contact.,Use New Trip request to create a trip request for this contact.
 Use New Deal to create a deal for this organization.,Use New Trip request to create a trip request for this family / company.
+View deals,View trip requests
+View leads,View enquiries
+View {0} deals,View {0} trip requests
+View {0} leads,View {0} enquiries
 "Welcome {0}, lets add your first lead","Welcome {0}, lets add your first enquiry"
+Which deals have stalled?,Which trip requests have stalled?
 Won Deals,Won Trip Requests
 Won deals,Won trip requests
 You are not permitted to create leads.,You are not permitted to create enquiries.
+You do not have permission to access Frappe CRM,You do not have permission to access Pranele
 You will need a Meta developer account and an access token to sync leads from Facebook. Read more,You will need a Meta developer account and an access token to sync enquiries from Facebook. Read more
 "You won't see this guided setup again. You can still connect email, import leads and invite your team from Settings.","You won't see this guided setup again. You can still connect email, import enquiries and invite your team from Settings."
+Your biggest open deals by value,Your biggest open trip requests by value
 converted the lead to this deal,converted the enquiry to this trip request
 created this deal,created this trip request
 created this lead,created this enquiry
@@ -191,7 +218,8 @@ deals,trip requests
 lead,enquiry
 leads,enquiries
 {0} leads are ready to import. Here are the first few rows.,{0} enquiries are ready to import. Here are the first few rows.
+{0} leads imported,{0} enquiries imported
 "{0} leads imported, {1} rows failed.","{0} enquiries imported, {1} rows failed."
 {0} leads imported.,{0} enquiries imported.
-CRM,Pranele CRM
-You do not have permission to access Frappe CRM,You do not have permission to access Pranele
+{0} more deals,{0} more trip requests
+{0} more leads,{0} more enquiries

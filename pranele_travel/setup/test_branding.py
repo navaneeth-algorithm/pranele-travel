@@ -122,3 +122,27 @@ class TestPraneleBrandingOnCRM(IntegrationTestCase):
 		fields = first["columns"][0]["fields"]
 		self.assertIn("source", fields)
 		self.assertEqual(layout.count('"source"'), 1)
+
+
+class TestNoFrappeLeftovers(IntegrationTestCase):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_website_shows_pranele_but_keeps_an_admins_choice(self):
+		from pranele_travel.setup.branding import brand_website
+
+		frappe.db.set_single_value("Website Settings", "app_name", "Frappe")
+		frappe.db.set_single_value("Website Settings", "footer_powered", "")
+		brand_website()
+		self.assertEqual(frappe.db.get_single_value("Website Settings", "app_name"), "Pranele")
+		self.assertEqual(frappe.db.get_single_value("Website Settings", "footer_powered"), "Pranele Travel")
+		frappe.db.set_single_value("Website Settings", "app_name", "Kerala Trails")
+		brand_website()
+		self.assertEqual(frappe.db.get_single_value("Website Settings", "app_name"), "Kerala Trails")
+
+	def test_trip_request_has_no_products_table(self):
+		from pranele_travel.setup.enquiry import remove_products_from_deal
+
+		remove_products_from_deal()
+		layout = frappe.db.get_value("CRM Fields Layout", "CRM Deal-Data Fields", "layout") or ""
+		self.assertNotIn('"products"', layout)
