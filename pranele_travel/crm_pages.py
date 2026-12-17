@@ -7,6 +7,7 @@ named after the doctype), so the agent never has to leave /crm for them:
   download the itinerary PDF, add a row for each day, start from a package, request a booking
   from a supplier, see the trip's booking requests with how many are confirmed, add a concern.
 - Booking request: send it to the supplier, copy the supplier's reply link, open the trip.
+- Agency application: the Pranele admin approves or rejects it.
 - Agency: the owner adds, re-roles and removes the people who work for it.
 - Price request: send it to the suppliers, add an offer taken by phone, pick an offer, and a
   table of the offers received with each supplier's reply link.
@@ -468,11 +469,62 @@ class TravelAgency {
 }
 """
 
+APPLICATION_SCRIPT = "Pranele: agency application review"
+APPLICATION_JS = """
+class AgencyApplication {
+	async onLoad() {
+		const doc = this.doc
+		if (doc.__islocal || !doc.name) return
+		if (doc.travel_agency) {
+			this.actions.push({
+				label: __("Open agency"),
+				onClick: () => router.push({ name: "Agency", params: { name: doc.travel_agency } }),
+			})
+		}
+		if (doc.status !== "Pending") return
+		const reload = () => window.location.reload()
+		const failed = (e) => toast.error(String((e?.messages || []).join(" ") || e?.message || __("Could not save")).replace(/<[^>]*>/g, ""))
+		this.actions.push({
+			label: __("Reject"),
+			onClick: async () => {
+				const data = await formDialog({
+					title: __("Reject {0}", [doc.agency_name]),
+					fields: [{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason (emailed to the applicant)"), reqd: 1 }],
+					submitLabel: __("Reject"),
+				})
+				if (!data?.reason) return
+				try {
+					await call("pranele_travel.agency_signup.reject", { application: doc.name, reason: data.reason })
+					toast.success(__("Rejected. The applicant was emailed the reason."))
+					reload()
+				} catch (e) {
+					failed(e)
+				}
+			},
+		})
+		this.actions.push({
+			label: __("Approve"),
+			variant: "solid",
+			onClick: async () => {
+				try {
+					const agency = await call("pranele_travel.agency_signup.approve", { application: doc.name })
+					toast.success(__("Approved. {0} is set up and the owner was emailed a link to set a password.", [agency]))
+					router.push({ name: "Agency", params: { name: agency } })
+				} catch (e) {
+					failed(e)
+				}
+			},
+		})
+	}
+}
+"""
+
 PAGE_SCRIPTS = {
 	TRIP_SCRIPT: ("Trip", TRIP_JS),
 	BOOKING_SCRIPT: ("Booking Request", BOOKING_JS),
 	PRICE_REQUEST_SCRIPT: ("Price Request", PRICE_REQUEST_JS),
 	AGENCY_SCRIPT: ("Travel Agency", AGENCY_JS),
+	APPLICATION_SCRIPT: ("Agency Application", APPLICATION_JS),
 }
 
 
