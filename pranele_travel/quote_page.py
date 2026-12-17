@@ -9,7 +9,14 @@ the pranele-crm fork.
 import frappe
 
 QUOTE_SCRIPT = "Pranele: quote page buttons"
-QUOTE_JS = """class TravelQuote {
+QUOTE_JS = """// Show the server's reason (for example "the client has not agreed to messages") instead of
+// failing silently.
+function praneleError(e, toast) {
+	const text = (e?.messages || []).filter(Boolean).join(" ") || e?.message || __("Something went wrong")
+	toast.error(String(text).replace(/<[^>]*>/g, ""))
+}
+
+class TravelQuote {
 	onLoad() {
 		const doc = this.doc
 		if (doc.__islocal) return
@@ -48,10 +55,15 @@ QUOTE_JS = """class TravelQuote {
 			label: __("Email to client"),
 			icon: "mail",
 			onClick: async () => {
-				const status = await call("pranele_travel.sending.send_to_client", {
-					doctype: "Travel Quote",
-					name: doc.name,
-				})
+				let status
+				try {
+					status = await call("pranele_travel.sending.send_to_client", {
+						doctype: "Travel Quote",
+						name: doc.name,
+					})
+				} catch (e) {
+					return praneleError(e, toast)
+				}
 				if (status === "Queued") toast.success(__("Email queued for the client"))
 				else toast.error(__("Sending failed. Check the email account."))
 				reload()
@@ -61,11 +73,15 @@ QUOTE_JS = """class TravelQuote {
 			label: __("Open in WhatsApp"),
 			icon: "message-circle",
 			onClick: async () => {
-				const link = await call("pranele_travel.sending.whatsapp_link", {
-					doctype: "Travel Quote",
-					name: doc.name,
-				})
-				window.open(link, "_blank")
+				try {
+					const link = await call("pranele_travel.sending.whatsapp_link", {
+						doctype: "Travel Quote",
+						name: doc.name,
+					})
+					window.open(link, "_blank")
+				} catch (e) {
+					praneleError(e, toast)
+				}
 			},
 		})
 		if (doc.client_link) {

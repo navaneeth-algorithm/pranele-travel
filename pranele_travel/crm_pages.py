@@ -21,7 +21,12 @@ function praneleSend(doc, toast, call, reload) {
 			label: __("Email to client"),
 			icon: "mail",
 			onClick: async () => {
-				const status = await call("pranele_travel.sending.send_to_client", { doctype: doc.doctype, name: doc.name })
+				let status
+				try {
+					status = await call("pranele_travel.sending.send_to_client", { doctype: doc.doctype, name: doc.name })
+				} catch (e) {
+					return praneleError(e, toast)
+				}
 				if (status === "Queued") toast.success(__("Email queued for the client"))
 				else toast.error(__("Sending failed. Check the email account."))
 				reload()
@@ -31,11 +36,22 @@ function praneleSend(doc, toast, call, reload) {
 			label: __("Open in WhatsApp"),
 			icon: "message-circle",
 			onClick: async () => {
-				const link = await call("pranele_travel.sending.whatsapp_link", { doctype: doc.doctype, name: doc.name })
-				window.open(link, "_blank")
+				try {
+					const link = await call("pranele_travel.sending.whatsapp_link", { doctype: doc.doctype, name: doc.name })
+					window.open(link, "_blank")
+				} catch (e) {
+					praneleError(e, toast)
+				}
 			},
 		},
 	]
+}
+
+// Show the server's reason (for example "the client has not agreed to messages") instead of
+// failing silently.
+function praneleError(e, toast) {
+	const text = (e?.messages || []).filter(Boolean).join(" ") || e?.message || __("Something went wrong")
+	toast.error(String(text).replace(/<[^>]*>/g, ""))
 }
 
 function praneleEscape(text) {
@@ -93,7 +109,12 @@ class Trip {
 		}
 		if (doc.client && !["Completed", "Cancelled"].includes(doc.status)) {
 			const now = async (kind) => {
-				const message = await call("pranele_travel.trip_updates.send_now", { trip: doc.name, kind })
+				let message
+				try {
+					message = await call("pranele_travel.trip_updates.send_now", { trip: doc.name, kind })
+				} catch (e) {
+					return praneleError(e, toast)
+				}
 				if (message.status === "Failed") toast.error(__("Could not send. Check the client's email and the email account."))
 				else toast.success(__("{0} sent to the client", [__(kind)]))
 			}
