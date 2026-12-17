@@ -60,6 +60,15 @@ def check_not_taken(agency_name: str, email: str, application: str | None = None
 	)
 	if other:
 		frappe.throw(_("There is already an application from {0}. We will be in touch soon.").format(email))
+	same_name = frappe.db.get_value(
+		APPLICATION,
+		{"agency_name": agency_name, "status": "Pending", "name": ("!=", application or "")},
+		"name",
+	)
+	if same_name:
+		frappe.throw(
+			_("An application for an agency called {0} is already waiting for review").format(agency_name)
+		)
 
 
 def check_file(fieldname: str, filename: str, content: bytes):
