@@ -12,7 +12,7 @@ DEAL_JS = """function setupForm({ doc }) {
 					// the desk drops the ?deal= part when it opens a new form, so the form also
 					// picks the trip request up from here
 					localStorage.setItem("pranele:new:Travel Quote", JSON.stringify({ deal: doc.name, at: Date.now() }))
-					window.open("/desk/travel-quote/new?deal=" + encodeURIComponent(doc.name), "_blank")
+					window.open("/desk/travel-quote/new?deal=" + encodeURIComponent(doc.name), "_self")
 				},
 			},
 		],

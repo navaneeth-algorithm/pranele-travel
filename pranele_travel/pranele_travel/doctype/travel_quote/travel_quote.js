@@ -30,7 +30,7 @@ frappe.ui.form.on("Travel Quote", {
 		refresh_sent_status(frm);
 		if (!frm.is_new() && frm.doc.deal) {
 			frm.add_custom_button(__("Open trip request"), () =>
-				window.open("/crm/deals/" + encodeURIComponent(frm.doc.deal), "_blank"),
+				window.open("/crm/deals/" + encodeURIComponent(frm.doc.deal), "_self"),
 			);
 		}
 	},

@@ -13,7 +13,7 @@ CLIENT_JS = """function setupForm({ doc }) {
 		actions: [
 			{
 				label: __("Trips"),
-				onClick: () => window.open("/desk/trip?client=" + encodeURIComponent(doc.name), "_blank"),
+				onClick: () => window.open("/desk/trip?client=" + encodeURIComponent(doc.name), "_self"),
 			},
 		],
 	}

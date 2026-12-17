@@ -1,4 +1,4 @@
-"""Agency members land on the Pranele Travel dashboard after login."""
+"""Agency members land on their home app after login (now Pranele CRM, see roles.HOME_APP)."""
 
 import frappe
 

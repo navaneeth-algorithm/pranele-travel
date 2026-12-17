@@ -90,7 +90,7 @@ class TestAgencySignup(IntegrationTestCase):
 		self.assertEqual(agency, "Western Ghats Tours")
 		self.assertEqual(frappe.db.get_value("Travel Agency", agency, "status"), "Active")
 		self.assertIn("Agency Owner", frappe.get_roles(owner))
-		self.assertEqual(frappe.db.get_value("User", owner, "default_app"), "pranele_travel")
+		self.assertEqual(frappe.db.get_value("User", owner, "default_app"), "crm")
 		doc = frappe.get_doc("Agency Application", result["name"])
 		self.assertEqual((doc.status, doc.travel_agency), ("Approved", agency))
 		self.assertRaises(frappe.ValidationError, approve, doc.name)

@@ -8,15 +8,19 @@ from pranele_travel.quotes import setup_quotes
 from pranele_travel.roles import setup_roles
 from pranele_travel.sending import setup_sending
 from pranele_travel.setup.branding import brand_crm_desktop_icon, setup_branding
+from pranele_travel.setup.client_forms import setup_company_label, simplify_client_forms
 from pranele_travel.setup.enquiry import setup_enquiry
+from pranele_travel.setup.one_app import setup_one_app
 from pranele_travel.setup.pipeline import setup_pipeline
 from pranele_travel.trips import setup_trips
 
 
 def after_install():
 	setup()
-	# Existing sites get the deal stages from the patch in patches.txt instead.
+	# Existing sites get the deal stages and the plainer client forms from the patches in
+	# patches.txt instead.
 	setup_pipeline()
+	simplify_client_forms()
 
 
 def after_migrate():
@@ -36,6 +40,8 @@ def setup():
 	setup_branding()
 	brand_crm_desktop_icon()
 	setup_enquiry()
+	setup_company_label()
+	setup_one_app()
 
 
 def get_custom_fields():

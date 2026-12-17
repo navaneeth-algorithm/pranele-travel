@@ -1,15 +1,17 @@
-A Lead requires either a person's name or an organization's name,An Enquiry requires either a person's name or an organization's name
+A Lead requires either a person's name or an organization's name,An Enquiry requires either a person's name or a family / company's name
 "A deal is a sale you are working on. Create one, or convert a lead into a deal once it looks promising.","A trip request is a sale you are working on. Create one, or convert an enquiry into a trip request once it looks promising."
 "A lead is someone who might buy from you. Add one yourself, import a list, or capture them from a web form.","An enquiry is someone who might buy from you. Add one yourself, import a list, or capture them from a web form."
 A lead sync source is already enabled for this Facebook Lead Form!,An enquiry sync source is already enabled for this Facebook Enquiry Form!
+Add Organization...,Add Family / Company...
 Add your first lead,Add your first enquiry
 "Add, edit, and manage sources for automatic lead syncing to your CRM.","Add, edit, and manage sources for automatic enquiry syncing to your CRM."
 Any failed lead syncs will show up here,Any failed enquiry syncs will show up here
 Are you sure you want to convert {0} lead(s) to deal(s)?,Are you sure you want to convert {0} enquiry(s) to trip request(s)?
+Are you sure you want to delete this organization?,Are you sure you want to delete this family / company?
 Auto Update Expected Deal Value,Auto Update Expected Trip Request Value
 Auto update Expected Deal Value,Auto update Expected Trip Request Value
 Auto-assign leads/deals to the right sales user based on predefined conditions.,Auto-assign enquiries/trip requests to the right sales user based on predefined conditions.
-"Automatically enrich new Leads, Deals and Organizations in the background when they have a website. When off, use the Enrich button on the record.","Automatically enrich new Enquiries, Trip requests and Organizations in the background when they have a website. When off, use the Enrich button on the record."
+"Automatically enrich new Leads, Deals and Organizations in the background when they have a website. When off, use the Enrich button on the record.","Automatically enrich new Enquiries, Trip requests and Families / Companies in the background when they have a website. When off, use the Enrich button on the record."
 Automatically sets communication status to “Open” for the lead or deal when a new communication is created. Applies only when SLA is enabled,Automatically sets communication status to “Open” for the enquiry or trip request when a new communication is created. Applies only when SLA is enabled
 Automatically sets communication status to “Replied” for the lead or deal when a response is received. Applies only when SLA is enabled,Automatically sets communication status to “Replied” for the enquiry or trip request when a response is received. Applies only when SLA is enabled
 "Automatically update ""Expected Deal Value"" based on the total value of associated products in a deal","Automatically update ""Expected Trip request Value"" based on the total value of associated products in a trip request"
@@ -35,6 +37,7 @@ Cannot convert a lead with status {0},Cannot convert an enquiry with status {0}
 Cannot convert a lost lead to deal,Cannot convert a lost enquiry to trip request
 Capture leads and deals from public forms you embed on your website.,Capture enquiries and trip requests from public forms you embed on your website.
 Capturing Leads,Capturing Enquiries
+Choose Existing Organization,Choose Existing Family / Company
 Choose a lead temperature,Choose an enquiry temperature
 Choose how the dashboard forecasts deals and shows currency.,Choose how the dashboard forecasts trip requests and shows currency.
 Choose which leads/deals are affected by this policy.,Choose which enquiries/trip requests are affected by this policy.
@@ -70,6 +73,7 @@ Deals by salesperson,Trip requests by salesperson
 Deals by source,Trip requests by source
 Deals by stage,Trip requests by stage
 Deals by territory,Trip requests by territory
+Delete Organization,Delete Family / Company
 Email From Lead,Email From Enquiry
 Error converting to deal: {0},Error converting to trip request: {0}
 Error creating lead sync source,Error creating enquiry sync source
@@ -83,7 +87,7 @@ Expected deal value is required.,Expected trip request value is required.
 Facebook Lead Form,Facebook Enquiry Form
 Facebook Lead ID,Facebook Enquiry ID
 Failed to delete lead sync source,Failed to delete enquiry sync source
-"Fill in company details on Leads, Deals and Organizations from their website.","Fill in company details on Enquiries, Trip requests and Organizations from their website."
+"Fill in company details on Leads, Deals and Organizations from their website.","Fill in company details on Enquiries, Trip requests and Families / Companies from their website."
 Geographic distribution of deals and revenue,Geographic distribution of trip requests and revenue
 "If enabled, a lead will be automatically created when an incoming email is received from an unknown contact.","If enabled, an enquiry will be automatically created when an incoming email is received from an unknown contact."
 Import leads from CSV,Import enquiries from CSV
@@ -125,8 +129,11 @@ Match each column in your file to a lead field.,Match each column in your file t
 My Open Deals,My Open Trip Requests
 New Deal,New Trip Request
 New Lead Sync Source,New Enquiry Sync Source
+New Organization,New Family / Company
+New organization will be created based on the data in details section,New family / company will be created based on the data in details section
 No deals yet,No trip requests yet
 No leads yet,No enquiries yet
+No organizations yet,No families / companies yet
 Not allowed to add contact to Deal,Not allowed to add contact to Trip request
 Not allowed to convert Lead to Deal,Not allowed to convert Enquiry to Trip request
 Not allowed to remove contact from Deal,Not allowed to remove contact from Trip request
@@ -137,8 +144,15 @@ Number of deals and total value per salesperson,Number of trip requests and tota
 Ongoing Deals,Ongoing Trip Requests
 Ongoing deals,Ongoing trip requests
 Or create leads manually,Or create enquiries manually
-Organizations are the companies your contacts and deals belong to.,Organizations are the companies your contacts and trip requests belong to.
+Organization,Family / Company
+Organization Details,Family / Company Details
+Organization Logo,Family / Company Logo
+Organization Name,Family / Company Name
+Organization or a primary Contact is required to create a customer,Family / Company or a primary Contact is required to create a customer
+Organizations,Families / Companies
+Organizations are the companies your contacts and deals belong to.,Families and companies are what your clients and trip requests belong to.
 Please select a lead gen form before syncing!,Please select an enquiry gen form before syncing!
+Please select an existing organization,Please select an existing family / company
 Please specify a reason for losing the deal.,Please specify a reason for losing the trip request.
 Please specify a reason for losing the lead.,Please specify a reason for losing the enquiry.
 Please specify the reason for losing the deal.,Please specify the reason for losing the trip request.
@@ -150,6 +164,7 @@ Restrict visibility of Leads and Deals based on a reporting tree.,Restrict visib
 Reused Deal {0},Reused Trip Request {0}
 Select the deal status to trigger the auto customer creation in ERPNext,Select the trip request status to trigger the auto customer creation in ERPNext
 "Send and receive email from the CRM, and keep every conversation on the right lead or deal.","Send and receive email from the CRM, and keep every conversation on the right enquiry or trip request."
+Set an Organization,Set a Family / Company
 Start with sample 10 leads,Start with sample 10 enquiries
 "Start with the leads you already have, or explore the CRM with sample data first.","Start with the enquiries you already have, or explore the CRM with sample data first."
 "Tasks are to-dos for you and your team, like a follow-up call or sending a quote. Add them here or from a lead or deal.","Tasks are to-dos for you and your team, like a follow-up call or sending a quote. Add them here or from an enquiry or trip request."
@@ -161,7 +176,7 @@ Total number of won deals based on its closure date,Total number of won trip req
 Update the modified timestamp on new email communication & comments for leads & deals,Update the modified timestamp on new email communication & comments for enquiries & trip requests
 Upload a spreadsheet of your existing leads.,Upload a spreadsheet of your existing enquiries.
 Use New Deal to create a deal for this contact.,Use New Trip request to create a trip request for this contact.
-Use New Deal to create a deal for this organization.,Use New Trip request to create a trip request for this organization.
+Use New Deal to create a deal for this organization.,Use New Trip request to create a trip request for this family / company.
 "Welcome {0}, lets add your first lead","Welcome {0}, lets add your first enquiry"
 Won Deals,Won Trip Requests
 Won deals,Won trip requests

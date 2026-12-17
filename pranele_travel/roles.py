@@ -4,7 +4,8 @@ They sit on top of Frappe CRM's own roles, which decide what the CRM screens all
 - Agency Owner also gets Sales Manager, so they see every enquiry and trip of their agency.
 - Agency Staff also gets Sales User, so they see the enquiries and trips they own or are given.
 - Both get Flow User, so they can chat with the Pranele Travel agent in Flow (Ctrl+I).
-- Both land on the Pranele Travel dashboard after login, unless they chose another app.
+- Both land on Pranele CRM (/crm) after login, unless they chose another app. The travel
+  screens are in its Travel menu.
 
 Private fields (ID numbers, bank details) are placed at permission level 1 on their doctype;
 grant_private_fields() lets Agency Owner (and System Manager) read and edit that level,
@@ -23,7 +24,8 @@ ROLES_FOR = {
 	"Owner": (AGENCY_OWNER, "Sales Manager", "Sales User", FLOW_USER),
 	"Staff": (AGENCY_STAFF, "Sales User", FLOW_USER),
 }
-APP_NAME = "pranele_travel"
+# the app people land on after login: Pranele CRM, the one app they see
+HOME_APP = "crm"
 # Roles this app hands out; taken back when a person leaves or changes role.
 MANAGED_ROLES = {AGENCY_OWNER, AGENCY_STAFF, "Sales Manager", FLOW_USER}
 
@@ -46,12 +48,12 @@ def set_agency_role(user: str, agency_role: str | None):
 		remove.discard("Sales Manager")
 		remove.discard(FLOW_USER)
 	add = wanted - have
-	# agency members open the Pranele Travel dashboard after login
-	opens_dashboard = bool(wanted) and not doc.get("default_app")
-	if not (add or remove or opens_dashboard):
+	# agency members open Pranele CRM after login
+	opens_home = bool(wanted) and not doc.get("default_app")
+	if not (add or remove or opens_home):
 		return
-	if opens_dashboard:
-		doc.default_app = APP_NAME
+	if opens_home:
+		doc.default_app = HOME_APP
 	doc.roles = [r for r in doc.roles if r.role not in remove]
 	for role in add:
 		doc.append("roles", {"role": role})
