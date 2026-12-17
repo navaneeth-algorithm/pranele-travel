@@ -5,6 +5,7 @@ from pranele_travel.agency import AGENCY, AGENCY_FIELD, CRM_AGENCY_DOCTYPES
 from pranele_travel.clients import setup_clients
 from pranele_travel.price_requests import setup_price_requests
 from pranele_travel.quote_page import setup_quote_page
+from pranele_travel.quote_pricing import setup_quote_pricing
 from pranele_travel.quotes import setup_quotes
 from pranele_travel.roles import setup_roles
 from pranele_travel.sending import setup_sending
@@ -37,6 +38,7 @@ def setup():
 	setup_price_requests()
 	setup_quotes()
 	setup_quote_page()
+	setup_quote_pricing()
 	setup_trips()
 	setup_sending()
 	setup_branding()
