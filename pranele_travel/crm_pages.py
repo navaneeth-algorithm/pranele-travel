@@ -7,6 +7,7 @@ named after the doctype), so the agent never has to leave /crm for them:
   download the itinerary PDF, add a row for each day, start from a package, request a booking
   from a supplier, see the trip's booking requests with how many are confirmed, add a concern.
 - Booking request: send it to the supplier, copy the supplier's reply link, open the trip.
+- Agency: the owner adds, re-roles and removes the people who work for it.
 - Price request: send it to the suppliers, add an offer taken by phone, pick an offer, and a
   table of the offers received with each supplier's reply link.
 """
@@ -366,10 +367,91 @@ class PriceRequest {
 """
 )
 
+AGENCY_SCRIPT = "Pranele: agency page people"
+AGENCY_JS = """
+class TravelAgency {
+	async onLoad() {
+		const doc = this.doc
+		if (doc.__islocal || !doc.name) return
+		const me = await call("frappe.auth.get_logged_user")
+		const people = doc.users || []
+		const isOwner = people.some((r) => r.user === me && r.role === "Owner")
+		const isAdmin = me === "Administrator" || (await call("frappe.client.get_value", {
+			doctype: "Has Role", filters: { parent: me, role: "System Manager", parenttype: "User" }, fieldname: "role",
+		}).catch(() => null))?.role
+		if (!isOwner && !isAdmin) return
+		const reload = () => window.location.reload()
+		const praneleRoles = [{ label: __("Staff"), value: "Staff" }, { label: __("Owner"), value: "Owner" }]
+		const run = async (method, args, done) => {
+			try {
+				await call(method, Object.assign({ agency: doc.name }, args))
+				toast.success(done)
+				reload()
+			} catch (e) {
+				toast.error(e?.messages?.[0] || e?.message || __("Could not save the change"))
+			}
+		}
+		const pickPerson = (title, extra) => formDialog({
+			title,
+			fields: [
+				{ fieldname: "user", fieldtype: "Select", label: __("Person"), reqd: 1,
+				  options: people.map((r) => ({ label: (r.full_name || r.user) + " (" + __(r.role || "Staff") + ")", value: r.user })) },
+			].concat(extra || []),
+			defaults: { user: people[0]?.user },
+			submitLabel: title,
+		})
+		const items = [
+			{
+				label: __("Add a person"),
+				icon: "user-plus",
+				onClick: async () => {
+					const data = await formDialog({
+						title: __("Add a person to {0}", [doc.agency_name || doc.name]),
+						fields: [
+							{ fieldname: "full_name", fieldtype: "Data", label: __("Full name"), reqd: 1 },
+							{ fieldname: "email", fieldtype: "Data", options: "Email", label: __("Email"), reqd: 1 },
+							{ fieldname: "role", fieldtype: "Select", label: __("Role"), options: praneleRoles, reqd: 1 },
+						],
+						defaults: { role: "Staff" },
+						submitLabel: __("Add"),
+					})
+					if (!data?.email) return
+					await run("pranele_travel.agency_people.add_person", data, __("{0} added. They will get an email to set their password.", [data.full_name]))
+				},
+			},
+		]
+		if (people.length) {
+			items.push({
+				label: __("Change a person's role"),
+				icon: "shield",
+				onClick: async () => {
+					const data = await pickPerson(__("Change role"), [
+						{ fieldname: "role", fieldtype: "Select", label: __("New role"), options: praneleRoles, reqd: 1 },
+					])
+					if (!data?.user) return
+					await run("pranele_travel.agency_people.change_role", data, __("Role changed"))
+				},
+			})
+			items.push({
+				label: __("Remove a person"),
+				icon: "user-minus",
+				onClick: async () => {
+					const data = await pickPerson(__("Remove"))
+					if (!data?.user) return
+					await run("pranele_travel.agency_people.remove_person", { user: data.user }, __("Removed. Their login is turned off."))
+				},
+			})
+		}
+		this.actions.push({ group: __("People"), buttonLabel: __("People"), items })
+	}
+}
+"""
+
 PAGE_SCRIPTS = {
 	TRIP_SCRIPT: ("Trip", TRIP_JS),
 	BOOKING_SCRIPT: ("Booking Request", BOOKING_JS),
 	PRICE_REQUEST_SCRIPT: ("Price Request", PRICE_REQUEST_JS),
+	AGENCY_SCRIPT: ("Travel Agency", AGENCY_JS),
 }
 
 
