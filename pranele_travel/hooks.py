@@ -201,6 +201,8 @@ extend_doctype_class = {
 			"Trip Issue",
 			"Travel Supplier",
 			"Rate Contract",
+			"Travel Agency",
+			"Agency Application",
 		)
 	},
 }
