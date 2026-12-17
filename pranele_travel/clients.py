@@ -79,22 +79,21 @@ def setup_clients():
 
 
 TRAVELLERS_SCRIPT = "Pranele: travellers button"
-TRAVELLERS_JS = """function setupForm({ doc }) {
-	return {
-		actions: [
-			{
-				label: __("Travellers and IDs"),
-				onClick: () => window.open("/desk/contact/" + encodeURIComponent(doc.name), "_self"),
-			},
-		],
+# The client's travellers, IDs and preferences, on their own page inside Pranele CRM.
+TRAVELLERS_JS = """class Contact {
+	onLoad() {
+		this.actions.push({
+			label: __("Travellers and IDs"),
+			onClick: () => router.push({ name: "Client Travellers", params: { name: this.doc.name } }),
+		})
 	}
 }
 """
 
 
 def add_travellers_button():
-	"""A button on the client page in Frappe CRM that opens the full client form, where the
-	travellers table is (Frappe CRM's own page can't show tables)."""
+	"""A button on the client page in Pranele CRM that opens the client's travellers page, where
+	the travellers table is (CRM's own contact page can't show tables)."""
 	if frappe.db.exists("CRM Form Script", TRAVELLERS_SCRIPT):
 		frappe.db.set_value("CRM Form Script", TRAVELLERS_SCRIPT, "script", TRAVELLERS_JS)
 		return

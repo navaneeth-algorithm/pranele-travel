@@ -238,19 +238,13 @@ def mark_no_reply():
 
 
 DEAL_SCRIPT = "Pranele: ask suppliers button"
-DEAL_JS = """function setupForm({ doc }) {
-	return {
-		actions: [
-			{
-				label: __("Ask suppliers for prices"),
-				onClick: () => {
-					// the desk drops the ?deal= part when it opens a new form, so the form also
-					// picks the trip request up from here
-					localStorage.setItem("pranele:new:Price Request", JSON.stringify({ deal: doc.name, at: Date.now() }))
-					window.open("/desk/price-request/new?deal=" + encodeURIComponent(doc.name), "_self")
-				},
-			},
-		],
+# Opens the price requests page inside Pranele CRM with the create dialog, the trip request filled in.
+DEAL_JS = """class CRMDeal {
+	onLoad() {
+		this.actions.push({
+			label: __("Ask suppliers for prices"),
+			onClick: () => router.push({ path: "/price-requests", query: { new: "1", deal: this.doc.name } }),
+		})
 	}
 }
 """

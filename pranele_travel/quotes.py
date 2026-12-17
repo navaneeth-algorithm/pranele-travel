@@ -3,19 +3,14 @@
 import frappe
 
 DEAL_SCRIPT = "Pranele: new quote button"
-DEAL_JS = """function setupForm({ doc }) {
-	return {
-		actions: [
-			{
-				label: __("New quote"),
-				onClick: () => {
-					// the desk drops the ?deal= part when it opens a new form, so the form also
-					// picks the trip request up from here
-					localStorage.setItem("pranele:new:Travel Quote", JSON.stringify({ deal: doc.name, at: Date.now() }))
-					window.open("/desk/travel-quote/new?deal=" + encodeURIComponent(doc.name), "_self")
-				},
-			},
-		],
+# The trip request page's New quote button (a CRM page controller): it opens the quotes page
+# inside Pranele CRM with the create dialog, the trip request filled in.
+DEAL_JS = """class CRMDeal {
+	onLoad() {
+		this.actions.push({
+			label: __("New quote"),
+			onClick: () => router.push({ path: "/quotes", query: { new: "1", deal: this.doc.name } }),
+		})
 	}
 }
 """

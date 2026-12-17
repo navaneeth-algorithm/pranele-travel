@@ -8,14 +8,13 @@ import frappe
 from frappe import _
 
 CLIENT_SCRIPT = "Pranele: trips button"
-CLIENT_JS = """function setupForm({ doc }) {
-	return {
-		actions: [
-			{
-				label: __("Trips"),
-				onClick: () => window.open("/desk/trip?client=" + encodeURIComponent(doc.name), "_self"),
-			},
-		],
+# The client's trips, on the trips page inside Pranele CRM.
+CLIENT_JS = """class Contact {
+	onLoad() {
+		this.actions.push({
+			label: __("Trips"),
+			onClick: () => router.push({ path: "/trips", query: { client: this.doc.name } }),
+		})
 	}
 }
 """

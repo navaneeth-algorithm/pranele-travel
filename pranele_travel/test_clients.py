@@ -120,4 +120,5 @@ class TestClientProfiles(IntegrationTestCase):
 
 		script = frappe.get_doc("CRM Form Script", TRAVELLERS_SCRIPT)
 		self.assertEqual((script.dt, script.view, script.enabled), ("Contact", "Form", 1))
-		self.assertIn("/desk/contact/", script.script)
+		self.assertIn("Client Travellers", script.script)
+		self.assertNotIn("/desk/", script.script)
