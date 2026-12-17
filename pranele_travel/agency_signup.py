@@ -77,6 +77,26 @@ def check_file(fieldname: str, filename: str, content: bytes):
 		frappe.throw(_("{0}: please upload a PDF, JPG or PNG file").format(_(label)))
 	if len(content) > MAX_FILE_BYTES:
 		frappe.throw(_("{0}: the file is larger than 5 MB").format(_(label)))
+	if os.path.splitext(filename)[1].lower() == ".pdf":
+		readable_pdf(label, filename, content)
+
+
+def readable_pdf(label: str, filename: str, content: bytes):
+	"""Refuse a damaged PDF, or another file renamed to .pdf, with a message that names it.
+	Frappe reads every PDF to look for scripts, and a file it cannot read used to end in an error page."""
+	from frappe.utils import escape_html
+	from frappe.utils.pdf import pdf_contains_js
+
+	try:
+		has_script = pdf_contains_js(content)
+	except Exception:
+		frappe.throw(
+			_("{0}: we could not read {1}. It may be damaged or not a real PDF. Please upload it again.").format(
+				_(label), escape_html(filename)
+			)
+		)
+	if has_script:
+		frappe.throw(_("{0}: {1} cannot be uploaded as it contains unsafe content.").format(_(label), escape_html(filename)))
 
 
 def create_application(data: dict, files: dict) -> dict:
