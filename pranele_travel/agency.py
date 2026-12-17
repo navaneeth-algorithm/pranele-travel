@@ -147,6 +147,38 @@ def has_permission(doc, ptype=None, user=None, debug=False):
 	return not has_no_agency_access(user)
 
 
+def record_agency(doctype: str | None, name: str | None) -> str | None:
+	if doctype in AGENCY_DOCTYPES and name:
+		return frappe.db.get_value(doctype, name, AGENCY_FIELD)
+	return None
+
+
+def check_same_agency(user: str | None, agency: str | None):
+	if not (user and agency) or sees_all_agencies(user):
+		return
+	if get_user_agency(user) != agency:
+		frappe.throw(
+			frappe._("{0} does not work for this agency, so the record can't be given to them").format(user)
+		)
+
+
+def validate_share(doc, method=None):
+	"""DocShare validate: records are shared only with people of the same agency.
+
+	A share opens a record past the User Permission wall (Frappe checks shares after the
+	permission hooks), so a share with another agency must never be made."""
+	if doc.get("everyone"):
+		if record_agency(doc.share_doctype, doc.share_name):
+			frappe.throw(frappe._("Agency records can't be shared with everyone"))
+		return
+	check_same_agency(doc.user, record_agency(doc.share_doctype, doc.share_name))
+
+
+def validate_assignment(doc, method=None):
+	"""ToDo validate: records are assigned only to people of the same agency."""
+	check_same_agency(doc.allocated_to, record_agency(doc.reference_type, doc.reference_name))
+
+
 def dashboard_scope(doctype: str, table):
 	"""crm_dashboard_scope hook: the CRM dashboard counts only the user's own agency's records.
 

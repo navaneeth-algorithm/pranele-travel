@@ -104,6 +104,37 @@ class TestTravelAgency(IntegrationTestCase):
 		).insert()
 		self.assertEqual(note.agency, self.agency_a)
 
+	def test_no_sharing_or_assigning_to_another_agency(self):
+		# #79: a share or an assignment used to open the record to the other agency
+		from frappe.desk.form.assign_to import add as assign
+		from frappe.share import add as share
+
+		colleague = make_user("staff.a2@example.com")
+		frappe.set_user(self.user_a)
+		lead = make_lead("Asha").name
+		with self.assertRaises(frappe.ValidationError):
+			share("CRM Lead", lead, self.user_b, read=1)
+		with self.assertRaises(frappe.ValidationError):
+			assign({"doctype": "CRM Lead", "name": lead, "assign_to": [self.user_b]})
+		# a colleague can still be given it
+		frappe.set_user("Administrator")
+		agency = frappe.get_doc("Travel Agency", self.agency_a)
+		agency.append("users", {"user": colleague})
+		agency.save()
+		frappe.set_user(self.user_a)
+		assign({"doctype": "CRM Lead", "name": lead, "assign_to": [colleague]})
+
+		# an old share with another agency is removed by the patch
+		frappe.set_user("Administrator")
+		frappe.get_doc(
+			doctype="DocShare", share_doctype="CRM Lead", share_name=lead, user=self.user_b, read=1
+		).db_insert()
+		from pranele_travel.patches.remove_cross_agency_shares import execute
+
+		execute()
+		frappe.set_user(self.user_b)
+		self.assertFalse(frappe.has_permission("CRM Lead", "read", lead))
+
 	def test_removing_a_person_takes_away_access(self):
 		agency = frappe.get_doc("Travel Agency", self.agency_a)
 		agency.users = []
