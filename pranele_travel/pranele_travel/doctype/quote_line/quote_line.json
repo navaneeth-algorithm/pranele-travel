@@ -55,7 +55,8 @@
    "fieldname": "supplier",
    "fieldtype": "Link",
    "label": "Supplier",
-   "options": "Travel Supplier"
+   "options": "Travel Supplier",
+   "link_filters": "[[\"Travel Supplier\",\"active\",\"=\",1]]"
   },
   {
    "fieldname": "service_date",
@@ -163,7 +164,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 16:00:00.000000",
+ "modified": "2026-12-17 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Quote Line",
