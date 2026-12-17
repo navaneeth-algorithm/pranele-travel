@@ -3,6 +3,7 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 from pranele_travel.agency import AGENCY, AGENCY_FIELD, CRM_AGENCY_DOCTYPES
 from pranele_travel.clients import setup_clients
+from pranele_travel.crm_pages import setup_crm_pages
 from pranele_travel.price_requests import setup_price_requests
 from pranele_travel.quote_page import setup_quote_page
 from pranele_travel.quote_pricing import setup_quote_pricing
@@ -40,6 +41,7 @@ def setup():
 	setup_quote_page()
 	setup_quote_pricing()
 	setup_trips()
+	setup_crm_pages()
 	setup_sending()
 	setup_branding()
 	brand_crm_desktop_icon()

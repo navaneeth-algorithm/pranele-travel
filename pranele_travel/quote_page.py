@@ -14,7 +14,8 @@ QUOTE_JS = """class TravelQuote {
 		const doc = this.doc
 		if (doc.__islocal) return
 		const QUOTE = "pranele_travel.pranele_travel.doctype.travel_quote.travel_quote."
-		const reload = () => (this.reload ? this.reload() : window.location.reload())
+		// load the page again, so its buttons and tables follow the new state
+		const reload = () => window.location.reload()
 		const open = (name) => router.push({ name: "Quote", params: { name } })
 
 		if (doc.deal) {
