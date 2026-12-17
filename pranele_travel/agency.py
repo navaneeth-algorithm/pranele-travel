@@ -145,3 +145,16 @@ def get_permission_query_conditions(user=None, doctype=None):
 
 def has_permission(doc, ptype=None, user=None, debug=False):
 	return not has_no_agency_access(user)
+
+
+def dashboard_scope(doctype: str, table):
+	"""crm_dashboard_scope hook: the CRM dashboard counts only the user's own agency's records.
+
+	Its queries are raw SQL, so the User Permission wall doesn't apply to them by itself.
+	Pranele admins see every agency; a person with no agency sees nothing."""
+	if doctype not in AGENCY_DOCTYPES or sees_all_agencies():
+		return None
+	agency = get_user_agency()
+	if not agency:
+		return table.name.isnull()
+	return table[AGENCY_FIELD] == agency

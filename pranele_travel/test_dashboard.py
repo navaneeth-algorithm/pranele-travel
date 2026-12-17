@@ -89,6 +89,28 @@ class TestDashboard(QuoteTestCase):
 		issue = frappe.get_list("Trip Issue", pluck="name")
 		self.assertEqual(issue, [])
 
+	def test_crm_dashboard_counts_own_agency_only(self):
+		# #78: the CRM dashboard's queries are raw SQL, so they must add the agency themselves
+		from crm.api.dashboard import get_ongoing_deals, get_total_leads
+
+		frappe.set_user("Administrator")
+		other_owner = make_user("owner.db3@example.com")
+		other = make_agency("Dashboard Agency 3", other_owner, make_user("staff.db3@example.com")).name
+		for name in ("Other1", "Other2", "Other3"):
+			frappe.get_doc(doctype="CRM Lead", first_name=name, agency=other, status="New").insert(
+				ignore_permissions=True
+			)
+		start, end = add_days(nowdate(), -1), nowdate()
+		frappe.set_user(self.owner)
+		own_leads = frappe.db.count("CRM Lead", {"agency": self.agency, "creation": (">=", start)})
+		self.assertEqual(get_total_leads(start, end)["value"], own_leads)
+		own_deals = frappe.db.count("CRM Deal", {"agency": self.agency})
+		self.assertLessEqual(get_ongoing_deals(start, end)["value"], own_deals)
+		frappe.set_user(other_owner)
+		self.assertEqual(get_total_leads(start, end)["value"], 3)
+		frappe.set_user("Administrator")
+		self.assertGreaterEqual(get_total_leads(start, end)["value"], own_leads + 3)
+
 	def test_concern_takes_trip_agency_and_resolving_needs_a_note(self):
 		frappe.set_user(self.staff)
 		issue = frappe.get_doc(doctype="Trip Issue", trip=self.under_way.name, issue="Lost luggage").insert()
