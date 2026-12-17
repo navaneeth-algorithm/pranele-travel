@@ -175,6 +175,9 @@ doc_events["CRM Deal"]["on_update"] = "pranele_travel.trips.create_trip_on_won"
 doc_events["Travel Agency"] = {"on_update": "pranele_travel.agency_signup.log_out_when_suspended"}
 on_login = "pranele_travel.agency_signup.block_suspended_login"
 doc_events["Flow Model"] = {"on_update": "pranele_travel.flow.sync_on_first_model"}
+# a record can be shared with or assigned to people of its own agency only
+doc_events["DocShare"] = {"validate": "pranele_travel.agency.validate_share"}
+doc_events["ToDo"] = {"validate": "pranele_travel.agency.validate_assignment"}
 
 # People who belong to no agency see no agency records (Pranele admins see all)
 permission_query_conditions = {

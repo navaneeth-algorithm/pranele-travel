@@ -10,4 +10,5 @@ pranele_travel.patches.give_agency_users_flow
 pranele_travel.patches.add_trip_client_links
 pranele_travel.patches.open_dashboard_first
 pranele_travel.patches.simple_client_forms
+pranele_travel.patches.remove_cross_agency_shares
 # Patches added in this section will be executed after doctypes are migrated
