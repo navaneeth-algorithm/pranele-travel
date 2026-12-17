@@ -18,6 +18,8 @@ TRAVEL_LIST_DOCTYPES = (
 	"Trip Issue",
 	"Travel Supplier",
 	"Rate Contract",
+	"Travel Agency",
+	"Agency Application",
 )
 WIDTHS = {"Date": "8rem", "Datetime": "10rem", "Currency": "9rem", "Int": "6rem", "Check": "6rem"}
 
