@@ -306,3 +306,15 @@ def send_now(trip: str, kind: str) -> dict:
 		if sent is None:
 			frappe.throw(_("There is no plan for today in the itinerary"))
 	return {"name": sent.name, "status": sent.status}
+
+
+@frappe.whitelist()
+def messages_for_trip(trip: str) -> list:
+	"""The trip page's See messages sent window: what went to the client, newest first."""
+	frappe.get_doc("Trip", trip).check_permission("read")
+	return frappe.get_all(
+		"Traveller Message",
+		filters={"trip": trip},
+		fields=["name", "kind", "channel", "recipient", "status", "subject", "for_date", "creation"],
+		order_by="creation desc",
+	)

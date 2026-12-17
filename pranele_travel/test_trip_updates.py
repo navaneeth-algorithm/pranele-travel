@@ -6,7 +6,7 @@ from frappe.utils import add_days, getdate, nowdate
 from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier import make_agency
 from pranele_travel.test_quotes import QuoteTestCase
 from pranele_travel.test_roles import make_user
-from pranele_travel.trip_updates import send_now, send_trip_updates
+from pranele_travel.trip_updates import messages_for_trip, send_now, send_trip_updates
 
 PDF = {"fname": "itinerary.pdf", "fcontent": b"%PDF"}
 
@@ -171,3 +171,8 @@ class TestTripUpdates(QuoteTestCase):
 		frappe.set_user(other)
 		self.assertFalse(frappe.has_permission("Traveller Message", "read", name))
 		self.assertRaises(frappe.PermissionError, send_now, trip.name, "Trip-start pack")
+		self.assertRaises(frappe.PermissionError, messages_for_trip, trip.name)
+		frappe.set_user(self.owner)
+		sent = messages_for_trip(trip.name)
+		self.assertEqual([m.name for m in sent], [second["name"], first["name"]])
+		self.assertEqual(sent[0].kind, "Trip-start pack")

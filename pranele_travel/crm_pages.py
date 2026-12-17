@@ -126,6 +126,31 @@ class Trip {
 			}
 		}
 		send.push({
+			label: __("See messages sent"),
+			icon: "inbox",
+			onClick: async () => {
+				const rows = await call("pranele_travel.trip_updates.messages_for_trip", { trip: doc.name })
+				let html = '<div class="text-base text-ink-gray-8">'
+				if (!rows.length) html += "<p>" + __("Nothing has been sent to the client for this trip yet.") + "</p>"
+				else {
+					html += '<table class="w-full text-left"><thead><tr class="text-ink-gray-5">' +
+						[__("Sent"), __("What"), __("By"), __("To"), __("Status")].map((h) => '<th class="pb-2 pr-3 font-normal">' + h + "</th>").join("") +
+						"</tr></thead><tbody>"
+					for (const m of rows) {
+						html += '<tr class="border-t">' +
+							[String(m.creation || "").slice(0, 16), __(m.kind || ""), __(m.channel || ""), m.recipient || "", __(m.status || "")]
+								.map((v) => '<td class="py-2 pr-3">' + praneleEscape(v) + "</td>").join("") + "</tr>"
+					}
+					html += "</tbody></table>"
+				}
+				await formDialog({
+					title: __("Messages sent"),
+					fields: [{ fieldname: "messages_html", fieldtype: "HTML", options: html + "</div>" }],
+					submitLabel: __("Close"),
+				})
+			},
+		})
+		send.push({
 			label: __("Download itinerary PDF"),
 			icon: "download",
 			onClick: () => {
