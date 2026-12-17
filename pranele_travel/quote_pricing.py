@@ -74,10 +74,10 @@ function praneleSummary(ctx) {
 		row(__("Selling price"), "price", true) +
 		row(__("Per person ({0})", [people]), "per_person", true) +
 		"</tbody></table>"
-	if (ctx._praneleVersions && ctx._praneleVersions.length > 1) {
+	if (praneleVersions(ctx).length > 1) {
 		html +=
 			'<div class="mt-3 text-ink-gray-7">' + __("Versions") + ": " +
-			ctx._praneleVersions
+			praneleVersions(ctx)
 				.map((v) => {
 					const label = praneleEscape(__("Version {0}", [v.version]) + ": " + __(v.status) + ", " + praneleMoney(v.standard_sell))
 					return v.name === doc.name
@@ -88,6 +88,11 @@ function praneleSummary(ctx) {
 			"</div>"
 	}
 	ctx.setFieldHtml("summary_html", html + "</div>")
+}
+
+// kept on the page's document, so a line's change still shows them
+function praneleVersions(ctx) {
+	return ctx._originalDocumentContext?.praneleVersions || []
 }
 
 // Per-traveller lines follow the head count, as the server does on save.
@@ -115,7 +120,7 @@ class TravelQuote {
 		praneleSummary(this)
 		if (this.doc.__islocal || !this.doc.name) return
 		if ((this.doc.version || 1) > 1 || this.doc.replaced_by) {
-			this._praneleVersions = await call(PRANELE_QUOTE + "get_versions", { quote: this.doc.name })
+			this._originalDocumentContext.praneleVersions = await call(PRANELE_QUOTE + "get_versions", { quote: this.doc.name })
 			praneleSummary(this)
 		}
 	}
