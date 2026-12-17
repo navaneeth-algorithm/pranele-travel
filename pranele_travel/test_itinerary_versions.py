@@ -1,6 +1,6 @@
 import frappe
 
-from pranele_travel.itineraries import approve_itinerary, public_itinerary
+from pranele_travel.itineraries import approve_itinerary, public_itinerary, versions_for_trip
 from pranele_travel.pranele_travel.doctype.travel_supplier.test_travel_supplier import make_agency
 from pranele_travel.test_quotes import QuoteTestCase
 from pranele_travel.test_roles import make_user
@@ -105,6 +105,20 @@ class TestItineraryVersions(QuoteTestCase):
 		frappe.set_user(self.owner)
 		self.assertTrue(frappe.has_permission("Itinerary Version", "read", version))
 
+
+	def test_trip_page_lists_versions_newest_first(self):
+		trip = self.make_trip()
+		trip.itinerary[1].hotel = "River Camp"
+		trip.save(ignore_permissions=True)
+		frappe.set_user(self.owner)
+		rows = versions_for_trip(trip.name)
+		self.assertEqual([r.version for r in rows], [2, 1])
+		self.assertEqual([s["day_date"] for s in rows[0].suppliers_to_tell], [frappe.utils.getdate("2027-01-11")])
+		other = make_user("staff.iv3@example.com")
+		make_agency("Itinerary Agency 3", make_user("owner.iv3@example.com"), other)
+		frappe.set_user(other)
+		self.assertRaises(frappe.PermissionError, versions_for_trip, trip.name)
+		frappe.set_user("Administrator")
 
 class TestTripAssignments(QuoteTestCase):
 	def make_trip(self, assignments):

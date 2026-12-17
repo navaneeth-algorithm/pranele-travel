@@ -119,6 +119,33 @@ def versions(trip: str) -> list:
 	)
 
 
+@frappe.whitelist()
+def versions_for_trip(trip: str) -> list:
+	"""The trip's itinerary versions, newest first, for the trip page's Itinerary versions
+	window: what changed in each and which booked suppliers were to be told."""
+	frappe.get_doc("Trip", trip).check_permission("read")
+	rows = frappe.get_all(
+		"Itinerary Version",
+		filters={"trip": trip},
+		fields=["name", "version", "status", "approved_on", "changes", "creation"],
+		order_by="version desc",
+	)
+	for row in rows:
+		row.suppliers_to_tell = [
+			{
+				"supplier_name": frappe.db.get_value("Travel Supplier", r.supplier, "supplier_name") or r.supplier,
+				"day_date": r.day_date,
+			}
+			for r in frappe.get_all(
+				"Itinerary Supplier Flag",
+				filters={"parent": row.name, "parenttype": "Itinerary Version"},
+				fields=["supplier", "day_date"],
+				order_by="idx",
+			)
+		]
+	return rows
+
+
 def record_version(trip, method=None):
 	"""Trip on_update: keep the day plan as a new version when it changed."""
 	days = snapshot(trip)
