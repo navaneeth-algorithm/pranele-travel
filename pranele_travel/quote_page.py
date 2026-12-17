@@ -19,7 +19,7 @@ function praneleError(e, toast) {
 class TravelQuote {
 	onLoad() {
 		const doc = this.doc
-		if (doc.__islocal) return
+		if (doc.__islocal || !doc.name) return
 		const QUOTE = "pranele_travel.pranele_travel.doctype.travel_quote.travel_quote."
 		// load the page again, so its buttons and tables follow the new state
 		const reload = () => window.location.reload()
