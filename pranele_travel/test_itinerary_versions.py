@@ -114,6 +114,7 @@ class TestItineraryVersions(QuoteTestCase):
 		rows = versions_for_trip(trip.name)
 		self.assertEqual([r.version for r in rows], [2, 1])
 		self.assertEqual([s["day_date"] for s in rows[0].suppliers_to_tell], [frappe.utils.getdate("2027-01-11")])
+		frappe.set_user("Administrator")
 		other = make_user("staff.iv3@example.com")
 		make_agency("Itinerary Agency 3", make_user("owner.iv3@example.com"), other)
 		frappe.set_user(other)
