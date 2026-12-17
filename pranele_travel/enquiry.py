@@ -6,7 +6,7 @@ same name from a lead to its deal, so the details carry over on conversion.
 
 import frappe
 from frappe import _
-from frappe.utils import getdate
+from frappe.utils import cint, flt, getdate
 
 TRIP_FIELDS = ("destination", "travel_from", "travel_to", "adults", "children", "budget")
 
@@ -16,8 +16,12 @@ def validate_trip_details(doc, method=None):
 		if getdate(doc.travel_to) < getdate(doc.travel_from):
 			frappe.throw(_("Travel end date cannot be before the start date"))
 
-	if (doc.get("adults") or 0) < 0 or (doc.get("children") or 0) < 0:
-		frappe.throw(_("Number of adults and children cannot be negative"))
+	# The CRM's create dialog sends numbers as text, so cast before comparing.
+	if doc.get("adults") not in (None, "") and cint(doc.adults) < 1:
+		frappe.throw(_("A trip needs at least 1 adult"))
 
-	if (doc.get("budget") or 0) < 0:
+	if cint(doc.get("children")) < 0:
+		frappe.throw(_("Number of children cannot be negative"))
+
+	if flt(doc.get("budget")) < 0:
 		frappe.throw(_("Budget cannot be negative"))

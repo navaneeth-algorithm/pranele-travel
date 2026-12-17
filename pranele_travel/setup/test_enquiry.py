@@ -61,6 +61,21 @@ class TestEnquiryFields(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			make_lead(children=-1)
 
+	def test_numbers_sent_as_text(self):
+		# The CRM's create dialog sends numbers as strings (#80)
+		lead = make_lead(adults="2", children="1", budget="45000")
+		lead.reload()
+		self.assertEqual((lead.adults, lead.children), (2, 1))
+		with self.assertRaises(frappe.ValidationError):
+			make_lead(children="-1")
+
+	def test_at_least_one_adult(self):
+		# #93
+		with self.assertRaises(frappe.ValidationError):
+			make_lead(adults=0)
+		with self.assertRaises(frappe.ValidationError):
+			make_lead(adults="0")
+
 	def test_details_carry_over_to_deal(self):
 		from crm.fcrm.doctype.crm_lead.crm_lead import convert_to_deal
 
