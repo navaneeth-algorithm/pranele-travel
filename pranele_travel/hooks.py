@@ -209,6 +209,9 @@ extend_doctype_class = {
 
 override_whitelisted_methods = {"crm.api.session.get_users": "pranele_travel.agency.get_users"}
 
+# CRM dashboard numbers count only the user's own agency (the queries are raw SQL)
+crm_dashboard_scope = ["pranele_travel.agency.dashboard_scope"]
+
 # doc_events = {
 # 	"*": {
 # 		"on_update": "method",
