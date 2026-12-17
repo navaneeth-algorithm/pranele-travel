@@ -48,6 +48,19 @@ def setup():
 	setup_enquiry()
 	setup_company_label()
 	setup_one_app()
+	set_crm_currency()
+
+
+def set_crm_currency(currency="INR"):
+	"""Agencies sell in rupees. With no CRM currency set, the CRM counts in USD: the dashboard
+	shows $ and converting an enquiry looks up a live INR to USD rate. Set INR when it is empty,
+	and lock it as the CRM does once a currency is chosen."""
+	if frappe.db.get_single_value("FCRM Settings", "currency"):
+		return
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	frappe.db.set_single_value("FCRM Settings", "currency", currency)
+	make_property_setter("FCRM Settings", "currency", "read_only", 1, "Check")
 
 
 def get_custom_fields():
