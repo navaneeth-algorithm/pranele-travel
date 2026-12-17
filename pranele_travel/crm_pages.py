@@ -177,6 +177,30 @@ class Trip {
 				},
 			})
 		}
+		plan.push({
+			label: __("Itinerary versions"),
+			icon: "clock",
+			onClick: async () => {
+				const rows = await call("pranele_travel.itineraries.versions_for_trip", { trip: doc.name })
+				let html = '<div class="text-base text-ink-gray-8">'
+				if (!rows.length) html += "<p>" + __("No itinerary versions yet. One is kept each time the day plan is saved.") + "</p>"
+				for (const v of rows) {
+					html += '<div class="mb-4 border-b pb-3"><p class="font-semibold">' + __("Version {0}", [v.version]) + " · " +
+						praneleEscape(__(v.status)) + ' <span class="text-ink-gray-5">' + praneleEscape(String(v.creation || "").slice(0, 16)) + "</span></p>"
+					html += '<p class="whitespace-pre-line mt-1">' + praneleEscape(v.changes || "") + "</p>"
+					if (v.suppliers_to_tell?.length) {
+						html += '<p class="mt-1 text-ink-gray-6">' + __("Suppliers to tell") + ": " +
+							v.suppliers_to_tell.map((s) => praneleEscape(s.supplier_name) + " (" + praneleEscape(s.day_date) + ")").join(", ") + "</p>"
+					}
+					html += "</div>"
+				}
+				await formDialog({
+					title: __("Itinerary versions"),
+					fields: [{ fieldname: "versions_html", fieldtype: "HTML", options: html + "</div>" }],
+					submitLabel: __("Close"),
+				})
+			},
+		})
 		this.actions.push({ group: __("Day plan"), buttonLabel: __("Day plan"), items: plan })
 
 		const bookings = await call("pranele_travel.bookings.bookings_for_trip", { trip: doc.name })
