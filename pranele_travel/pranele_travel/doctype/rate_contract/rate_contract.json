@@ -26,7 +26,8 @@
    "options": "Travel Supplier",
    "reqd": 1,
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "link_filters": "[[\"Travel Supplier\",\"active\",\"=\",1]]"
   },
   {
    "fetch_from": "supplier.supplier_name",
@@ -107,7 +108,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 13:30:00.000000",
+ "modified": "2026-12-17 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Rate Contract",

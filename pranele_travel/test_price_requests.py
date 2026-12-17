@@ -205,6 +205,28 @@ class TestPriceRequests(IntegrationTestCase):
 				suppliers=[{"supplier": self.hotels[0]}],
 			).insert()
 
+	def test_inactive_supplier_not_asked(self):
+		# #84
+		from frappe.desk.search import search_link
+
+		closed = make_supplier("Closed Lodge", "Hotel", "Madikeri", active=0).name
+		found = [r["value"] for r in search_link("Travel Supplier", "Closed", filters=[["Travel Supplier", "active", "=", 1]])]
+		self.assertNotIn(closed, found)
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc(
+				doctype="Price Request",
+				service_type="Room",
+				destination="Madikeri",
+				date_from="2027-01-10",
+				details="1 room",
+				suppliers=[{"supplier": closed}],
+			).insert()
+		# a supplier made inactive after being asked stays on the request
+		frappe.db.set_value("Travel Supplier", self.hotels[0], "active", 0)
+		self.request.reload()
+		self.request.details = "2 Deluxe rooms, breakfast, early check-in"
+		self.request.save()
+
 	def test_reply_by_is_optional_and_set_on_send(self):
 		self.request.db_set("reply_by", None)
 		send_request(self.request.name)

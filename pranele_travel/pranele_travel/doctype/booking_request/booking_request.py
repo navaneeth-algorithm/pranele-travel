@@ -45,6 +45,8 @@ class BookingRequest(Document):
 		if self.quantity is not None and self.quantity < 1:
 			self.quantity = 1
 		self.check_same_agency()
+		if self.is_new() and not frappe.db.get_value("Travel Supplier", self.supplier, "active"):
+			frappe.throw(_("{0} is marked inactive").format(self.supplier_name or self.supplier))
 		self.check_reply()
 
 	def check_same_agency(self):

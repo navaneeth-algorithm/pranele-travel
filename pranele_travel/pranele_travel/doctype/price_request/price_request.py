@@ -40,6 +40,15 @@ class PriceRequest(Document):
 				frappe.throw(_("{0} is listed twice").format(row.supplier_name or row.supplier))
 			seen.add(row.supplier)
 		self.check_supplier_agencies()
+		self.check_suppliers_active()
+
+	def check_suppliers_active(self):
+		"""An inactive supplier can't be asked for new prices (rows already sent stay)."""
+		before = self.get_doc_before_save()
+		old = {row.supplier for row in before.suppliers} if before else set()
+		for row in self.suppliers:
+			if row.supplier not in old and not frappe.db.get_value("Travel Supplier", row.supplier, "active"):
+				frappe.throw(_("{0} is marked inactive").format(row.supplier_name or row.supplier))
 
 	def check_supplier_agencies(self):
 		"""Only this agency's own suppliers can be asked for a price."""
