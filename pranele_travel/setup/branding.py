@@ -20,6 +20,23 @@ def setup_branding():
 	if changed:
 		settings.flags.ignore_mandatory = True
 		settings.save(ignore_permissions=True)
+	brand_website()
+
+
+def brand_website():
+	"""Frappe's own name shows on the apps screen and the web pages' footer ("Built on Frappe").
+	Use the Pranele name there, unless an admin has set their own."""
+	values = frappe.db.get_value(
+		"Website Settings", None, ["app_name", "app_logo", "footer_powered"], as_dict=True
+	)
+	if values.app_name in (None, "", "Frappe"):
+		frappe.db.set_single_value("Website Settings", "app_name", BRAND_NAME)
+	if not values.app_logo:
+		frappe.db.set_single_value("Website Settings", "app_logo", BRAND_LOGO)
+	if not values.footer_powered:
+		frappe.db.set_single_value("Website Settings", "footer_powered", f"{BRAND_NAME} Travel")
+	if not frappe.db.get_single_value("Navbar Settings", "app_logo"):
+		frappe.db.set_single_value("Navbar Settings", "app_logo", BRAND_LOGO)
 
 
 def brand_crm_desktop_icon():

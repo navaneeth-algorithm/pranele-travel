@@ -27,6 +27,32 @@ def setup_enquiry():
 		for layout_type in ("Quick Entry", "Side Panel", "Data Fields"):
 			add_trip_section(dt, layout_type)
 	add_source_to_quick_entry()
+	remove_products_from_deal()
+
+
+def remove_products_from_deal():
+	"""Trip requests are priced by quotes, not by CRM products: take the Products table and its
+	totals off the trip request's Data tab."""
+	name = "CRM Deal-Data Fields"
+	if not frappe.db.exists("CRM Fields Layout", name):
+		return
+	doc = frappe.get_doc("CRM Fields Layout", name)
+	layout = json.loads(doc.layout or "[]")
+	gone = {"products", "total", "net_total"}
+	changed = False
+	for tab in layout:
+		sections = tab.get("sections") or []
+		kept = [
+			section
+			for section in sections
+			if not any(gone & set(column.get("fields") or []) for column in section.get("columns") or [])
+		]
+		if len(kept) != len(sections):
+			tab["sections"] = kept
+			changed = True
+	if changed:
+		doc.layout = json.dumps(layout)
+		doc.save(ignore_permissions=True)
 
 
 def keep_source_order():

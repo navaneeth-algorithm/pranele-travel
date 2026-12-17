@@ -1,5 +1,9 @@
 {% extends "templates/web.html" %}
 
+{# A page for a client or supplier: no site menu, login link or "Built on Frappe" footer. #}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
 {% block page_content %}
 <div class="supplier-offer" style="max-width: 560px; margin: 2rem auto;">
 	{% if not request_details %}
