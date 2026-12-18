@@ -167,6 +167,7 @@ for doctype in ("CRM Lead", "CRM Deal"):
 		"pranele_travel.agency.validate_owner_agency",
 		"pranele_travel.enquiry.validate_trip_details",
 	]
+doc_events["CRM Deal"]["validate"].append("pranele_travel.trips.fill_value_on_won")
 doc_events["Contact"]["validate"] = "pranele_travel.clients.validate_contact"
 doc_events["Supplier Offer"]["after_insert"] = "pranele_travel.price_requests.record_offer_on_request"
 doc_events["CRM Deal"]["on_update"] = "pranele_travel.trips.create_trip_on_won"
