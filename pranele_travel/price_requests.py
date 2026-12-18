@@ -242,8 +242,14 @@ DEAL_SCRIPT = "Pranele: ask suppliers button"
 DEAL_JS = """class CRMDeal {
 	onLoad() {
 		this.actions.push({
-			label: __("Ask suppliers for prices"),
-			onClick: () => router.push({ path: "/price-requests", query: { new: "1", deal: this.doc.name } }),
+			group: __("Next Step"),
+			buttonLabel: __("Next Step"),
+			variant: "solid",
+			items: [{
+				label: __("Ask Suppliers for Prices"),
+				icon: "indian-rupee",
+				onClick: () => router.push({ path: "/price-requests", query: { new: "1", deal: this.doc.name } }),
+			}],
 		})
 	}
 }

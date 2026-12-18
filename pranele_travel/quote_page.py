@@ -25,30 +25,26 @@ class TravelQuote {
 		const reload = () => window.location.reload()
 		const open = (name) => router.push({ name: "Quote", params: { name } })
 
-		if (doc.deal) {
-			this.actions.push({
-				label: __("Open trip request"),
-				onClick: () => router.push({ name: "Deal", params: { dealId: doc.deal } }),
-			})
-		}
+		// the breadcrumb leads back to the trip request, so no button for it
 		if (doc.status === "Replaced") {
 			if (doc.replaced_by) {
 				this.actions.push({
-					label: __("Open the newer version"),
+					label: __("Open the Newer Version"),
 					onClick: () => open(doc.replaced_by),
 				})
 			}
 			return
 		}
 
-		this.actions.push({
-			label: __("Save as new version"),
+		const newVersion = {
+			label: __("Save as New Version"),
+			icon: "copy",
 			onClick: async () => {
 				const name = await call(QUOTE + "new_version", { quote: doc.name })
 				toast.success(__("Version {0} is ready", [(doc.version || 1) + 1]))
 				open(name)
 			},
-		})
+		}
 
 		const send = []
 		send.push({
@@ -94,7 +90,7 @@ class TravelQuote {
 				},
 			})
 		}
-		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), items: send })
+		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), variant: "solid", items: send })
 
 		const status = []
 		const mark = async (to) => {
@@ -102,15 +98,16 @@ class TravelQuote {
 			toast.success(__("Marked {0}", [__(to).toLowerCase()]))
 			reload()
 		}
-		if (doc.status === "Draft") status.push({ label: __("Mark as sent"), onClick: () => mark("Sent") })
+		if (doc.status === "Draft") status.push({ label: __("Mark as Sent"), onClick: () => mark("Sent") })
 		if (["Draft", "Sent"].includes(doc.status)) {
-			status.push({ label: __("Mark as accepted"), onClick: () => mark("Accepted") })
+			status.push({ label: __("Mark as Accepted"), onClick: () => mark("Accepted") })
 		}
-		if (status.length) this.actions.push({ group: __("Status"), buttonLabel: __("Status"), items: status })
+		status.push(newVersion)
+		this.actions.push({ group: __("Status"), buttonLabel: __("Status"), items: status })
 
 		if (doc.status === "Draft") {
 			this.actions.push({
-				label: __("Add a package"),
+				label: __("Add a Package"),
 				onClick: async () => {
 					const data = await formDialog({
 						title: __("Add a package"),

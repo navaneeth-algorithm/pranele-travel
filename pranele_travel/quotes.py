@@ -8,8 +8,14 @@ DEAL_SCRIPT = "Pranele: new quote button"
 DEAL_JS = """class CRMDeal {
 	onLoad() {
 		this.actions.push({
-			label: __("New quote"),
-			onClick: () => router.push({ path: "/quotes", query: { new: "1", deal: this.doc.name } }),
+			group: __("Next Step"),
+			buttonLabel: __("Next Step"),
+			variant: "solid",
+			items: [{
+				label: __("New Quote"),
+				icon: "file-text",
+				onClick: () => router.push({ path: "/quotes", query: { new: "1", deal: this.doc.name } }),
+			}],
 		})
 	}
 }
