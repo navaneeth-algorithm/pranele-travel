@@ -43,6 +43,19 @@ class TestTrips(QuoteTestCase):
 		self.mark_won()
 		self.assertEqual(len(self.trips()), 1)
 
+	def test_won_takes_the_quote_value(self):
+		quote = self.quote(self.family_lines())
+		set_status(quote.name, "Accepted")
+		self.assertFalse(frappe.db.get_value("CRM Deal", self.deal.name, "deal_value"))
+		deal = self.mark_won()
+		self.assertTrue(quote.standard_sell)
+		self.assertEqual(deal.deal_value, quote.standard_sell)
+
+	def test_won_keeps_a_typed_value(self):
+		self.quote(self.family_lines())
+		frappe.db.set_value("CRM Deal", self.deal.name, "deal_value", 12345)
+		self.assertEqual(self.mark_won().deal_value, 12345)
+
 	def test_no_trip_until_won(self):
 		frappe.set_user("Administrator")
 		deal = frappe.get_doc("CRM Deal", self.deal.name)

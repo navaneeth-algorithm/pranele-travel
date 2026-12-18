@@ -6,6 +6,7 @@ the CRM; a trip only notes its invoice number.
 
 import frappe
 from frappe import _
+from frappe.utils import flt
 
 CLIENT_SCRIPT = "Pranele: trips button"
 # The client's trips, on the trips page inside Pranele CRM.
@@ -22,6 +23,19 @@ CLIENT_JS = """class Contact {
 
 def is_won(status: str | None) -> bool:
 	return bool(status) and frappe.db.get_value("CRM Deal Status", status, "type") == "Won"
+
+
+def fill_value_on_won(deal, method=None):
+	"""A won trip request without a value takes the agreed quote's selling price.
+
+	The dashboard's won and average values add up the trip request's value; the agent prices the
+	trip on the quote and rarely types it on the trip request too, so it stayed 0.
+	"""
+	if deal.is_new() or flt(deal.get("deal_value")) or not is_won(deal.status):
+		return
+	quote = agreed_quote(deal.name)
+	if quote and quote_price(quote):
+		deal.deal_value = quote_price(quote)
 
 
 def create_trip_on_won(deal, method=None):
@@ -46,8 +60,7 @@ def create_trip_on_won(deal, method=None):
 		agency=deal.get("agency"),
 		client=(quote.client if quote else None) or client,
 		quote=quote.name if quote else None,
-		selling_price=(quote.get(f"{(quote.accepted_option or 'Standard').lower()}_sell") if quote else None)
-		or deal.get("deal_value"),
+		selling_price=(quote_price(quote) if quote else None) or deal.get("deal_value"),
 		destination=pick("destination"),
 		travel_from=pick("travel_from"),
 		travel_to=pick("travel_to"),
@@ -57,6 +70,11 @@ def create_trip_on_won(deal, method=None):
 	trip.insert(ignore_permissions=True)
 	frappe.msgprint(_("Trip {0} created").format(trip.name), alert=True, indicator="green")
 	return trip
+
+
+def quote_price(quote) -> float:
+	"""The selling price of the option the client took (Standard until they pick one)."""
+	return flt(quote.get(f"{(quote.accepted_option or 'Standard').lower()}_sell"))
 
 
 def agreed_quote(deal: str):

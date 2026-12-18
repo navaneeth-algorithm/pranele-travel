@@ -55,6 +55,8 @@ class TestClientQuotes(QuoteTestCase):
 		self.assertEqual(quote.accepted_option, "Premium")
 		trip = frappe.get_all("Trip", filters={"deal": self.deal.name}, pluck="selling_price")
 		self.assertEqual(trip, [quote.premium_sell])
+		# the dashboard's won value counts the option the client took
+		self.assertEqual(frappe.db.get_value("CRM Deal", self.deal.name, "deal_value"), quote.premium_sell)
 
 	def test_bad_or_expired_link(self):
 		self.assertIsNone(self.as_guest(public_quote_details, "x" * 32))
