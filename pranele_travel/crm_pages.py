@@ -90,12 +90,7 @@ class Trip {
 			if (this._originalDocumentContext?.isDirty) await this._originalDocumentContext.save.submit()
 		}
 
-		if (doc.deal) {
-			this.actions.push({
-				label: __("Open trip request"),
-				onClick: () => router.push({ name: "Deal", params: { dealId: doc.deal } }),
-			})
-		}
+		// the breadcrumb leads back to the trip request, so no button for it
 
 		const send = praneleSend(doc, toast, call, reload)
 		if (doc.client_link) {
@@ -267,12 +262,12 @@ class Trip {
 				onClick: () => router.push({ path: "/booking-requests", query: { trip: doc.name } }),
 			},
 		]
-		this.actions.push({ group: __("Suppliers"), buttonLabel: __("Suppliers"), items: suppliers })
-
-		this.actions.push({
-			label: __("Add a concern"),
+		suppliers.push({
+			label: __("Add a Traveller Concern"),
+			icon: "alert-triangle",
 			onClick: () => router.push({ path: "/concerns", query: { new: "1", trip: doc.name } }),
 		})
+		this.actions.push({ group: __("Suppliers"), buttonLabel: __("Suppliers"), items: suppliers })
 	}
 }
 """
@@ -286,31 +281,30 @@ class BookingRequest {
 	onLoad() {
 		const doc = this.doc
 		if (doc.__islocal || !doc.name) return
-		if (doc.trip) {
-			this.actions.push({
-				label: __("Open trip"),
-				onClick: () => router.push({ name: "Trip", params: { name: doc.trip } }),
-			})
-		}
+		// the breadcrumb leads back to the trip, so no button for it
 		if (doc.status !== "Requested") return
 		if (doc.late) toast.warning(__("No reply by {0}. Please call the supplier.", [doc.reply_by]))
-		this.actions.push({
-			label: __("Send to supplier"),
-			variant: "solid",
-			onClick: async () => {
-				const r = await call("pranele_travel.bookings.send_booking_request", { booking_request: doc.name })
-				praneleBookingSent(r, toast)
+		const send = [
+			{
+				label: __("Send to Supplier"),
+				icon: "mail",
+				onClick: async () => {
+					const r = await call("pranele_travel.bookings.send_booking_request", { booking_request: doc.name })
+					praneleBookingSent(r, toast)
+				},
 			},
-		})
+		]
 		if (doc.reply_link) {
-			this.actions.push({
-				label: __("Copy reply link"),
+			send.push({
+				label: __("Copy Reply Link"),
+				icon: "link",
 				onClick: async () => {
 					await navigator.clipboard.writeText(doc.reply_link)
 					toast.success(__("Reply link copied"))
 				},
 			})
 		}
+		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), variant: "solid", items: send })
 	}
 }
 """
@@ -326,12 +320,7 @@ class PriceRequest {
 		if (doc.__islocal || !doc.name) return
 		// load the page again, so its buttons and tables follow the new state
 		const reload = () => window.location.reload()
-		if (doc.deal) {
-			this.actions.push({
-				label: __("Open trip request"),
-				onClick: () => router.push({ name: "Deal", params: { dealId: doc.deal } }),
-			})
-		}
+		// the breadcrumb leads back to the trip request, so no button for it
 		const data = await call("pranele_travel.price_requests.get_comparison", { price_request: doc.name })
 		this.showOffers(data)
 		if (doc.status === "Closed") return
