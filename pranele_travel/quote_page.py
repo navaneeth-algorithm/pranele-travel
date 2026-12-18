@@ -94,7 +94,7 @@ class TravelQuote {
 				},
 			})
 		}
-		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), items: send })
+		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), variant: "solid", items: send })
 
 		const status = []
 		const mark = async (to) => {

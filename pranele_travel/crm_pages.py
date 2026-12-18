@@ -158,7 +158,7 @@ class Trip {
 				window.open("/api/method/frappe.utils.print_format.download_pdf?" + args.toString())
 			},
 		})
-		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), items: send })
+		this.actions.push({ group: __("Send"), buttonLabel: __("Send"), variant: "solid", items: send })
 
 		const plan = [
 			{
@@ -296,6 +296,7 @@ class BookingRequest {
 		if (doc.late) toast.warning(__("No reply by {0}. Please call the supplier.", [doc.reply_by]))
 		this.actions.push({
 			label: __("Send to supplier"),
+			variant: "solid",
 			onClick: async () => {
 				const r = await call("pranele_travel.bookings.send_booking_request", { booking_request: doc.name })
 				praneleBookingSent(r, toast)
@@ -338,6 +339,7 @@ class PriceRequest {
 		if ((doc.suppliers || []).some((r) => r.status === "Not sent")) {
 			this.actions.push({
 				label: __("Send to suppliers"),
+				variant: "solid",
 				onClick: async () => {
 					const sent = await call("pranele_travel.price_requests.send_request", { price_request: doc.name })
 					const emailed = sent.filter((s) => s.emailed).length
@@ -553,6 +555,7 @@ class AgencyApplication {
 		})
 		this.actions.push({
 			label: __("Approve"),
+			variant: "solid",
 			variant: "solid",
 			onClick: async () => {
 				try {
