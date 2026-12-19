@@ -33,7 +33,7 @@
    "fetch_from": "supplier.supplier_name",
    "fieldname": "supplier_name",
    "fieldtype": "Data",
-   "label": "Supplier name",
+   "label": "Supplier Name",
    "read_only": 1
   },
   {
@@ -85,13 +85,13 @@
   {
    "fieldname": "blackout_section",
    "fieldtype": "Section Break",
-   "label": "Blackout dates",
+   "label": "Blackout Dates",
    "description": "Days these rates don't apply. The supplier has to be asked for a price."
   },
   {
    "fieldname": "blackout_dates",
    "fieldtype": "Table",
-   "label": "Blackout dates",
+   "label": "Blackout Dates",
    "options": "Blackout Date"
   },
   {

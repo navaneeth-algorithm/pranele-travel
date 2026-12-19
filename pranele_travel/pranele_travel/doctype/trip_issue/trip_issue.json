@@ -38,7 +38,7 @@
   {
    "fieldname": "issue",
    "fieldtype": "Data",
-   "label": "What is the concern",
+   "label": "What is the Concern",
    "reqd": 1,
    "in_list_view": 1
   },
@@ -78,13 +78,13 @@
   {
    "fieldname": "resolution_section",
    "fieldtype": "Section Break",
-   "label": "How it was resolved",
+   "label": "How It Was Resolved",
    "depends_on": "eval:doc.status=='Resolved'"
   },
   {
    "fieldname": "resolution",
    "fieldtype": "Small Text",
-   "label": "What was done",
+   "label": "What Was Done",
    "mandatory_depends_on": "eval:doc.status=='Resolved'"
   },
   {

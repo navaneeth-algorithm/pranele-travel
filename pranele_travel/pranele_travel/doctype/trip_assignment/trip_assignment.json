@@ -65,7 +65,7 @@
   {
    "fieldname": "vehicle_number",
    "fieldtype": "Data",
-   "label": "Vehicle number",
+   "label": "Vehicle Number",
    "in_list_view": 1,
    "columns": 2
   },

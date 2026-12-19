@@ -23,7 +23,7 @@
    "fieldname": "full_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Full name",
+   "label": "Full Name",
    "read_only": 1
   },
   {

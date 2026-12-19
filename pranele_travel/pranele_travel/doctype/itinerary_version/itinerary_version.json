@@ -65,19 +65,19 @@
   {
    "fieldname": "changes_section",
    "fieldtype": "Section Break",
-   "label": "What changed"
+   "label": "What Changed"
   },
   {
    "fieldname": "changes",
    "fieldtype": "Small Text",
-   "label": "Changes from the previous version",
+   "label": "Changes from the Previous Version",
    "read_only": 1
   },
   {
    "fieldname": "suppliers_to_tell",
    "fieldtype": "Table",
    "options": "Itinerary Supplier Flag",
-   "label": "Suppliers to tell",
+   "label": "Suppliers to Tell",
    "description": "Suppliers booked on a day that changed. Tick Told once they know."
   },
   {
@@ -90,7 +90,7 @@
    "fieldname": "days_json",
    "fieldtype": "Code",
    "options": "JSON",
-   "label": "Days (as saved)",
+   "label": "Days (As Saved)",
    "read_only": 1
   }
  ],
