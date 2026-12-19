@@ -28,7 +28,7 @@
   {
    "fieldname": "what_changed",
    "fieldtype": "Data",
-   "label": "What changed",
+   "label": "What Changed",
    "in_list_view": 1,
    "columns": 4
   },

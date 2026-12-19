@@ -29,7 +29,7 @@
    "fieldname": "valid_till",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Valid till"
+   "label": "Valid Till"
   }
  ],
  "index_web_pages_for_search": 0,
