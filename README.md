@@ -104,7 +104,7 @@ bench --site your-site install-app pranele_travel
 bench --site your-site migrate
 ```
 
-This installs upstream Frappe CRM. For the Pranele branding and agency menus, install the CRM from [Shreyova/pranele-crm](https://github.com/Shreyova/pranele-crm) (branch `pranele`) instead.
+This installs upstream Frappe CRM. For the Pranele branding and agency menus, install the CRM from [Shreyova/pranele-crm](https://github.com/Shreyova/pranele-crm) (branch `main`) instead.
 
 On Frappe Cloud, add the CRM and this repo to the bench, deploy, then install both apps on the site.
 
