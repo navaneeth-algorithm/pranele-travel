@@ -22,14 +22,14 @@
    "fieldtype": "Date",
    "label": "Date",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 5
   },
   {
    "fieldname": "title",
    "fieldtype": "Data",
    "label": "Title",
    "in_list_view": 1,
-   "columns": 2,
+   "columns": 5,
    "description": "e.g. Arrive in Madikeri"
   },
   {
@@ -37,14 +37,14 @@
    "fieldtype": "Small Text",
    "label": "Places",
    "in_list_view": 1,
-   "columns": 2
+   "columns": 3
   },
   {
    "fieldname": "hotel",
    "fieldtype": "Data",
    "label": "Hotel",
    "in_list_view": 1,
-   "columns": 2
+   "columns": 5
   },
   {
    "fieldname": "column_break_day",
@@ -60,7 +60,7 @@
    "fieldtype": "Small Text",
    "label": "Sightseeing",
    "in_list_view": 1,
-   "columns": 2
+   "columns": 4
   },
   {
    "fieldname": "meals",
@@ -68,7 +68,7 @@
    "label": "Meals",
    "options": "\nBreakfast\nBreakfast and dinner\nAll meals\nNone",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 7
   },
   {
    "fieldname": "notes",
@@ -84,7 +84,7 @@
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-13 18:00:00.000000",
+ "modified": "2026-12-22 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pranele Travel",
  "name": "Itinerary Day",

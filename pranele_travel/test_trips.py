@@ -122,3 +122,16 @@ class TestItinerary(QuoteTestCase):
 		frappe.set_user(other)
 		with self.assertRaises(frappe.PermissionError):
 			frappe.get_print("Trip", trip.name, "Pranele Itinerary")
+
+	def test_days_table_fits_the_date_and_meals(self):
+		# Pixels a full date and "Breakfast and dinner" need in the CRM's grid, which shares about
+		# 700 pixels between the columns.
+		for doctype, needed in (
+			("Itinerary Day", {"day_date": 116, "meals": 167}),
+			("Package Day", {"meals": 167}),
+		):
+			columns = {f.fieldname: f.columns for f in frappe.get_meta(doctype).fields if f.in_list_view}
+			for fieldname, pixels in needed.items():
+				with self.subTest(doctype=doctype, fieldname=fieldname):
+					width = 700 * columns[fieldname] / sum(columns.values())
+					self.assertGreaterEqual(width, pixels)
