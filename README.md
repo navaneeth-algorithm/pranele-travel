@@ -35,7 +35,7 @@ The setup script installs the rest itself: Python 3.14 (through [uv](https://doc
 
 ```bash
 mkdir -p ~/projects && cd ~/projects
-git clone https://github.com/Shreyova/pranele_travel.git
+git clone https://github.com/Shreyova/pranele-travel.git pranele_travel
 mkdir frappe-crm-local && cd frappe-crm-local
 bash ../pranele_travel/docs/setup-crm-local.sh
 ```
@@ -98,7 +98,7 @@ If you already have a Frappe 16 bench:
 ```bash
 cd frappe-bench
 bench get-app crm --branch main
-bench get-app https://github.com/Shreyova/pranele_travel --branch main
+bench get-app https://github.com/Shreyova/pranele-travel --branch main
 bench --site your-site install-app crm
 bench --site your-site install-app pranele_travel
 bench --site your-site migrate

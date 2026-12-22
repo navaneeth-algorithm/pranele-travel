@@ -4,7 +4,7 @@ Please do not report a security problem in a public issue, discussion or pull re
 
 ## How to report
 
-Report it privately through GitHub: open the [Security tab of Shreyova/pranele_travel](https://github.com/Shreyova/pranele_travel/security) and choose **Report a vulnerability**. Please include:
+Report it privately through GitHub: open the [Security tab of Shreyova/pranele-travel](https://github.com/Shreyova/pranele-travel/security) and choose **Report a vulnerability**. Please include:
 
 - what you found and where (file, page or API method)
 - the steps to reproduce it
