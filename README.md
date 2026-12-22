@@ -2,11 +2,13 @@
 
 A Frappe app that adds travel and tour operator features to [Frappe CRM](https://github.com/frappe/crm): trips, suppliers and rates, quotes, day-by-day itineraries, drivers and guides, and invoices.
 
-It is an add-on. It needs Frappe Framework v16 and Frappe CRM, and it does not change their code.
+It is an add-on. It needs Frappe Framework v16 and Frappe CRM, and it does not change their code. Together with [pranele-crm](https://github.com/Shreyova/pranele-crm), our Frappe CRM fork, it makes one app for users: **Pranele CRM**, the travel module of [Pranele](https://github.com/Shreyova/Pranele).
 
-## Status
+> **Status:** Early stage. The travel CRM MVP (enquiries, quotes with margin, itineraries, supplier booking requests, trips and the client quote page) is built and in testing. Sending documents by WhatsApp is still to come.
 
-Early skeleton. Features are being added.
+## Who it's for
+
+Small tour, travel and taxi operators who take enquiries on WhatsApp, email and phone, and want one place for quotes, itineraries, suppliers and trip updates.
 
 ## Run it on your own machine
 
@@ -33,7 +35,7 @@ The setup script installs the rest itself: Python 3.14 (through [uv](https://doc
 
 ```bash
 mkdir -p ~/projects && cd ~/projects
-git clone https://github.com/navaneeth-algorithm/pranele_travel.git
+git clone https://github.com/Shreyova/pranele_travel.git
 mkdir frappe-crm-local && cd frappe-crm-local
 bash ../pranele_travel/docs/setup-crm-local.sh
 ```
@@ -96,13 +98,15 @@ If you already have a Frappe 16 bench:
 ```bash
 cd frappe-bench
 bench get-app crm --branch main
-bench get-app https://github.com/navaneeth-algorithm/pranele_travel --branch main
+bench get-app https://github.com/Shreyova/pranele_travel --branch main
 bench --site your-site install-app crm
 bench --site your-site install-app pranele_travel
 bench --site your-site migrate
 ```
 
-On Frappe Cloud, add `crm` and this repo to the bench, deploy, then install both apps on the site.
+This installs upstream Frappe CRM. For the Pranele branding and agency menus, install the CRM from [Shreyova/pranele-crm](https://github.com/Shreyova/pranele-crm) (branch `pranele`) instead.
+
+On Frappe Cloud, add the CRM and this repo to the bench, deploy, then install both apps on the site.
 
 ## Development
 
@@ -122,6 +126,25 @@ pre-commit install
 | [docs/test-cases.xlsx](docs/test-cases.xlsx) | Manual test cases: features, agency privacy, security, load targets |
 | [docs/load/](docs/load) | Load test scripts for Locust and k6 |
 
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and follow the [code of conduct](CODE_OF_CONDUCT.md). Never post real traveller, agency or payment data in an issue.
+
+## Security
+
+Please report security problems privately, not in a public issue. See [SECURITY.md](SECURITY.md).
+
+## Built on
+
+- [Frappe CRM](https://github.com/frappe/crm)
+- [Frappe Framework](https://github.com/frappe/frappe)
+
+Pranele is an independent project with its own name and brand, and is not affiliated with or endorsed by Frappe.
+
 ## License
 
-MIT
+MIT. See [license.txt](license.txt).
+
+## About
+
+Pranele is built by [Shreyova](https://shreyova.com), from Western Ghats, Karnataka. We build open, fair technology for small-town India.

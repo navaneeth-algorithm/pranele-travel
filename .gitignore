@@ -56,3 +56,13 @@ jspm_packages/
 
 # Redis snapshots from local test runs
 dump.rdb
+
+# Shreyova standard: secrets and local-only files
+.env
+.env.*
+!.env.example
+RUNNING_LOCALLY.md
+docker-compose.override.yaml
+frappe_docker/
+dump.rdb
+*.local.md

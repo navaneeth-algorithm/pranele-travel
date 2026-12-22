@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Shreyova/pranele_travel/security/advisories/new
+    about: Report it privately. Please never open a public issue for a security problem.
+
